@@ -1,9 +1,31 @@
 # Phonics Playground
 
-A kid-friendly phonics app for early readers. The first release is a local Expo app: tap a letter, hear its sound.
+A kid-friendly phonics app for early readers. The Phase 1 MVP is a local Expo app: tap a letter, hear its sound.
 
-Later phases add CVC blending, sight-word practice, and a caregiver progress view. The app is audio-first, uses large touch targets, and has no ads or third-party tracking.
+The learner sees all 26 letters as large tap targets. Each tap plays that letter’s sound, not the letter name. There are no ads and no third-party tracking.
 
-**Start here:** [docs/PLAN.md](docs/PLAN.md) — goals, architecture, delivery phases, data model, API outline, and audio strategy.
+**Plan:** [docs/PLAN.md](docs/PLAN.md)
 
-Current status: plan updated for phased delivery. Next up is the Phase 1 MVP.
+## Run the MVP
+
+```bash
+npm install
+npm run web
+```
+
+Then open the local Expo web URL. For a phone or simulator:
+
+```bash
+npm start
+```
+
+## Checks
+
+```bash
+npm run typecheck
+npm test
+```
+
+## Audio
+
+Letter-sound clips live in `assets/sounds/`. They are CC0 files from Open Letter Sounds. See `assets/sounds/NOTICE.md`. Listen to every clip before the app is used with a learner.
