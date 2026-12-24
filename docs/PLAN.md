@@ -2,12 +2,6 @@
 
 A phonics learning app for early readers. This document is the source of truth for goals, architecture, data, API, audio, and phased delivery.
 
-**Status:** Phase 1 (MVP) is next. The MVP is a local Expo app: tap a letter, hear its sound.
-
-Work proceeds in phases, one pull request per step. Each PR is reviewed before the next starts.
-
-**Engineering context:** The stack and practices below are chosen so the repo stays production-shaped: TypeScript, React Native / ReactJS, Node.js REST APIs, relational data and query tuning, containers, GCP, tests, CI/CD, observability, and secure development. Later-phase work covers Kubernetes, Terraform, Pub/Sub, and threat modeling.
-
 ---
 
 ## Table of contents
