@@ -1,10 +1,10 @@
 # Phonics Playground — Project Plan
 
-A phonics learning app for one kindergarten learner. This document is the source of truth for goals, architecture, data, API, audio, and phased delivery.
+A phonics learning app for early readers. This document is the source of truth for goals, architecture, data, API, audio, and phased delivery.
 
 **Status:** Phase 1 (MVP) is next. The MVP is a local Expo app: tap a letter, hear its sound.
 
-**Owner:** Abhilash Paul (Calgary). Work proceeds in phases, one pull request per step; each PR is reviewed before the next starts.
+Work proceeds in phases, one pull request per step. Each PR is reviewed before the next starts.
 
 **Engineering context:** The stack and practices below are chosen so the repo stays production-shaped: TypeScript, React Native / ReactJS, Node.js REST APIs, relational data and query tuning, containers, GCP, tests, CI/CD, observability, and secure development. Later-phase work covers Kubernetes, Terraform, Pub/Sub, and threat modeling.
 
@@ -30,7 +30,7 @@ A phonics learning app for one kindergarten learner. This document is the source
 
 ### 1.1 Product goals
 
-Build a kid-friendly phonics app that a kindergarten child can use with almost no reading, and that a parent can use to see what still needs practice.
+Build a kid-friendly phonics app that an early reader can use with almost no reading, and that a caregiver can use to see what still needs practice.
 
 | # | Learning area | What the child does |
 | --- | --- | --- |
@@ -60,10 +60,10 @@ Kid-facing constraints:
 
 | User | Who | Needs |
 | --- | --- | --- |
-| Child | The owner's daughter, kindergarten | Tap, listen, try again. Immediate audio feedback. Short sessions. No account setup. |
-| Parent | Abhilash (and later another caregiver) | See progress, which items are mixed up, and start or reset a practice set. Light PIN or similar gate so the child stays in kid mode. |
+| Child | Early reader | Tap, listen, try again. Immediate audio feedback. Short sessions. No account setup. |
+| Caregiver | Parent or other adult | See progress, which items are mixed up, and start or reset a practice set. Light PIN or similar gate so the child stays in kid mode. |
 
-There is one household and one primary learner in v1. Multi-child support is a later extension, not a v1 requirement. The data model still uses a `learner` row so a second child does not force a rewrite.
+v1 supports one primary learner. Multi-learner support is a later extension, not a v1 requirement. The data model still uses a `learner` row so a second learner does not force a rewrite.
 
 ### 1.4 Non-goals (v1)
 
@@ -76,12 +76,7 @@ There is one household and one primary learner in v1. Multi-child support is a l
 - Cloud deployment, Kubernetes, or Pub/Sub in the early steps. Those are a later phase after the product loop works locally.
 - Supporting every English phonics pattern (digraphs, magic-e, vowel teams) in the first feature slice. Start with single-letter sounds and short-vowel CVC words.
 
-### 1.5 Working split
-
-| Who | Owns |
-| --- | --- |
-| Assistant | Plan updates, Phase 1 MVP (letter sounds), and later scaffolding when those phases start. |
-| Abhilash | Review of every PR. Later product phases can be built by Abhilash or the assistant, one PR at a time. |
+### 1.5 Delivery process
 
 Each step is one reviewable PR with a written definition of done. The next step does not start until the previous PR is reviewed.
 
@@ -699,8 +694,8 @@ Playback notes:
 
 Ship only audio the project has the right to use:
 
-1. **Preferred:** record the owner’s (or a consenting adult’s) voice. Family recordings used only in this private app are the simplest license story. Keep a short note in the repo: who recorded, when, and that the clips are for this project.
-2. **Acceptable:** clips with an explicit license that allows redistribution in an app (for example CC0 / public domain), with the source and license recorded next to the asset. Phase 1 may ship a CC0 letter-sound set so the MVP is usable before family recordings exist; a parent listening pass is still required.
+1. **Preferred:** original recordings from a consenting adult. Keep a short note in the repo: who recorded, when, and that the clips are for this project.
+2. **Acceptable:** clips with an explicit license that allows redistribution in an app (for example CC0 / public domain), with the source and license recorded next to the asset. Phase 1 may ship a CC0 letter-sound set so the MVP is usable before original recordings exist; a listening pass is still required.
 3. **Do not use:** ripped clips from commercial phonics programs, YouTube, or TTS output whose terms forbid this use. Do not assume “educational” means free to redistribute.
 
 If a clip’s license is unclear, leave the asset out and track it as missing. The UI should handle a missing clip without crashing.
@@ -728,7 +723,6 @@ flowchart LR
 
 This step is the plan document. Phase 1 starts after the plan is updated for MVP-first delivery.
 
-**Owner:** assistant  
 **PR:** docs only (`docs/PLAN.md`, README intro)
 
 **Definition of done**
@@ -746,7 +740,6 @@ This step is the plan document. Phase 1 starts after the plan is updated for MVP
 
 ### Step 1 — Monorepo, TypeScript, lint/format, test runners
 
-**Owner:** assistant
 
 Create the pnpm workspace, TypeScript project references or a shared `tsconfig.base.json`, ESLint, Prettier, and Vitest. Empty `apps/mobile`, `apps/api`, and `packages/shared` packages with a smoke test each. Pin Node and pnpm versions.
 
@@ -767,7 +760,6 @@ Create the pnpm workspace, TypeScript project references or a shared `tsconfig.b
 
 ### Step 2 — Docker Compose: Postgres and API, hot reload
 
-**Owner:** assistant
 
 Add `docker-compose.yml` with Postgres and the API. The API image is for local dev and later deploy. Source is bind-mounted; the API process reloads on change (`tsx watch` or equivalent). Postgres data lives on a named volume. Provide `.env.example` with non-secret local defaults. Expo stays on the host ([§2.4](#24-why-expo-runs-on-the-host)).
 
@@ -788,7 +780,6 @@ Add `docker-compose.yml` with Postgres and the API. The API image is for local d
 
 ### Step 3 — Migrations and seed data
 
-**Owner:** assistant
 
 Add Drizzle schema, first migration for the tables in [§4](#4-initial-data-model), and a seed script: 26 letters, primary phonemes, a starter CVC list (`cat`, `dog`, `sun`, `pig`, `hat`, `map`, `sit`, `bed`, `cup`, `fox`, and similar), Dolch pre-primer sight words, and one learner. Apply migrations from Compose (API startup or a one-shot `migrate` service). Document reset: drop volume, migrate, seed.
 
@@ -809,7 +800,6 @@ Add Drizzle schema, first migration for the tables in [§4](#4-initial-data-mode
 
 ### Step 4 — Thin end-to-end slice
 
-**Owner:** assistant
 
 Prove the wiring: Expo screen lists letters from `GET /v1/letters`. Fastify route → service → Drizzle → Postgres. Shared Zod schema for the response. Kid-sized letter tiles are enough; audio can wait for Step 6. Include loading, empty, and error states.
 
@@ -829,7 +819,6 @@ Prove the wiring: Expo screen lists letters from `GET /v1/letters`. Fastify rout
 
 ### Step 5 — Tests and GitHub Actions CI
 
-**Owner:** assistant
 
 Add the test pyramid base and CI.
 
@@ -865,7 +854,6 @@ GitHub Actions on pull request and `main`:
 
 ### Step 6 — Letter sounds (Phase 1 MVP)
 
-**Owner:** assistant  
 **Suggested issue title:** Letter sounds: tap a letter, hear its sound
 
 This is the MVP. It ships as a local Expo app with bundled letter data and sound clips. API, database, and Docker are not required for this step.
@@ -891,7 +879,6 @@ This is the MVP. It ships as a local Expo app with bundled letter data and sound
 
 ### Step 7 — CVC blending
 
-**Owner:** Abhilash  
 **Suggested issue title:** Blend CVC words with sounds highlighting in order
 
 **User story:** As a child, I see a word like **cat**, hear `/k/` `/æ/` `/t/` while each letter highlights, then hear “cat,” so I can connect sounds to a spoken word.
@@ -915,7 +902,6 @@ This is the MVP. It ships as a local Expo app with bundled letter data and sound
 
 ### Step 8 — Sight-word game
 
-**Owner:** Abhilash  
 **Suggested issue title:** Sight-word practice game with stars
 
 **User story:** As a child, I play a short game with words like **the**, **and**, and **is**, and I earn stars, so practice feels light rather than like a test.
@@ -938,7 +924,6 @@ This is the MVP. It ships as a local Expo app with bundled letter data and sound
 
 ### Step 9 — Progress tracking
 
-**Owner:** Abhilash  
 **Suggested issue title:** Record attempts and update per-item progress
 
 **User story:** As a parent, I want each practice tap or answer saved, so the app can tell which sounds and words are solid and which are not.
@@ -960,10 +945,9 @@ This is the MVP. It ships as a local Expo app with bundled letter data and sound
 
 ### Step 10 — Parent view
 
-**Owner:** Abhilash  
 **Suggested issue title:** Parent view of mixed-up sounds and words
 
-**User story:** As a parent, I open a simple view and see which sounds and words my child still mixes up, so I know what to practice next.
+**User story:** As a caregiver, I open a simple view and see which sounds and words the learner still mixes up, so I know what to practice next.
 
 **Acceptance criteria**
 
@@ -1137,7 +1121,7 @@ A PR is done when all of the following are true:
 | Scope grows into a full literacy curriculum | Plan stalls | v1 is 26 sounds, a short CVC list, and pre-primer sight words |
 | Child data on a public API | Privacy harm | Local/LAN first; parent gate and HTTPS before any cloud URL; no third-party trackers |
 | Progress summary drifts from attempts | Parent view lies | Same-transaction updates; a rebuild script from attempts |
-| Tooling work crowds out a usable app | Daughter cannot use it | Feature steps stay product-first; infrastructure work attaches to real PRs |
+| Tooling work crowds out a usable app | The learner cannot use the app | Feature steps stay product-first; infrastructure work attaches to real PRs |
 | iOS silent mode mutes speech | Child hears nothing | Prefer media playback APIs for clips; document TTS limits |
 | Android emulator cannot reach `localhost` | “API is down” false alarm | Document `10.0.2.2` and LAN IP in README from Step 2 |
 
@@ -1147,15 +1131,15 @@ Resolve these in the PR that first needs the answer. Defaults are listed so work
 
 1. **Mastery rule.** Default: `mixed_up` if 2 of the last 3 attempts are incorrect; `familiar` after 3 correct in a row; otherwise `practicing`. Confirm with how the parent actually wants to use the view.
 2. **Letter name vs letter sound.** Default: tap plays the sound only. Should a parent setting allow “name, then sound”?
-3. **Who records audio?** Default: Abhilash records v1 clips. Alternative: a clearly licensed clip set.
-4. **Canadian vs US vowel pronunciation.** Default: match the child’s classroom (confirm with the parent). Seed IPA labels accordingly.
+3. **Who records audio?** Default: a clearly licensed clip set. Alternative: original recordings.
+4. **Vowel pronunciation.** Default: US English short vowels, matching the Phase 1 clip set. Seed IPA labels accordingly.
 5. **Parent gate.** Default: 4-digit PIN hashed on the API, entered on the parent view. Alternative: device biometrics only (weaker if the child uses the same device).
 6. **Attempt on listen-only letter taps.** Default: a letter-sound tap is practice, recorded as an attempt with `correct = true` meaning “played,” until a listen-and-choose mode exists. Revisit in Step 6.
 7. **Sight-word list.** Default: Dolch pre-primer (40). Add Fry pre-primer overlap notes in seed; do not merge lists until the parent asks.
 8. **Offline use.** Default: v1 needs the API for catalog and progress. Bundled audio still plays if a clip is local. Full offline catalog is later.
 9. **Second learner.** Default: schema supports it; UI assumes one child until needed.
-10. **Public GitHub repo.** The repo is public. Do not commit the child’s recordings if they should stay private; keep personal clips out of git or use a private asset store later.
-11. **Cloud region.** Default when deploying: a Canadian GCP region if available for the chosen services, otherwise the nearest supported region. Confirm at Step 13.
+10. **Public GitHub repo.** The repo is public. Do not commit private recordings; keep personal clips out of git or use a private asset store later.
+11. **Cloud region.** Default when deploying: a GCP region close to the intended users. Confirm at Step 13.
 12. **Analytics events.** Default: no third-party analytics ever. First-party Pub/Sub events in Step 14 stay inside the GCP project.
 
 ---
