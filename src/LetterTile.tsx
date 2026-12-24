@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
+import { borderWidth, colors, fontSize, fontWeight, radius, size } from './theme';
+
 type LetterTileProps = {
   letter: string;
   selected: boolean;
@@ -25,28 +27,28 @@ export function LetterTile({ letter, selected, onPress }: LetterTileProps) {
 
 const styles = StyleSheet.create({
   tile: {
-    width: 76,
-    height: 76,
-    borderRadius: 20,
-    backgroundColor: '#FFF7E8',
-    borderWidth: 3,
-    borderColor: '#F0D7A8',
+    width: size.tile,
+    height: size.tile,
+    borderRadius: radius.tile,
+    backgroundColor: colors.tile,
+    borderWidth: borderWidth.tile,
+    borderColor: colors.tileBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tileSelected: {
-    backgroundColor: '#FF8A3D',
-    borderColor: '#E56B1F',
+    backgroundColor: colors.selected,
+    borderColor: colors.accent,
   },
   tilePressed: {
     transform: [{ scale: 0.96 }],
   },
   letter: {
-    fontSize: 36,
-    fontWeight: '800',
-    color: '#3B2A1A',
+    fontSize: fontSize.tile,
+    fontWeight: fontWeight.bold,
+    color: colors.text,
   },
   letterSelected: {
-    color: '#FFFFFF',
+    color: colors.onAccent,
   },
 });
