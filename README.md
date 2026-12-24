@@ -8,4 +8,4 @@ This repository is also a hands-on project for practicing production engineering
 
 **Start here:** [docs/PLAN.md](docs/PLAN.md) — goals, architecture, data model, API outline, audio strategy, and the step-by-step roadmap.
 
-Current status: Step 0 (plan only). Application scaffolding begins in Step 1 after this plan is reviewed.
+Current status: plan updated for phased delivery. Next up is the Phase 1 MVP — a local Expo app where tapping a letter plays its sound.

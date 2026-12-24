@@ -1,10 +1,10 @@
 # Phonics Playground — Project Plan
 
-A phonics learning app for one kindergarten learner, built as a production-shaped TypeScript monorepo. This document is the source of truth for goals, architecture, data, API, audio, and the step-by-step delivery plan.
+A phonics learning app for one kindergarten learner. This document is the source of truth for goals, architecture, data, API, audio, and phased delivery.
 
-**Status:** Step 0 (this document). No application code yet.
+**Status:** Phase 1 (MVP) is next. The MVP is a local Expo app: tap a letter, hear its sound.
 
-**Owner:** Abhilash Paul (Calgary). Product features are built by Abhilash. Repo, tooling, and infrastructure are scaffolded by the assistant. Work proceeds one pull request per step; each PR is reviewed before the next starts.
+**Owner:** Abhilash Paul (Calgary). Work proceeds in phases, one pull request per step; each PR is reviewed before the next starts.
 
 **Engineering context:** The stack and practices below are chosen so the repo stays production-shaped: TypeScript, React Native / ReactJS, Node.js REST APIs, relational data and query tuning, containers, GCP, tests, CI/CD, observability, and secure development. Later-phase work covers Kubernetes, Terraform, Pub/Sub, and threat modeling.
 
@@ -13,15 +13,16 @@ A phonics learning app for one kindergarten learner, built as a production-shape
 ## Table of contents
 
 1. [Goals and non-goals](#1-goals-and-non-goals)
-2. [Architecture overview](#2-architecture-overview)
-3. [Proposed repo layout](#3-proposed-repo-layout)
-4. [Initial data model](#4-initial-data-model)
-5. [REST API outline](#5-rest-api-outline)
-6. [Audio strategy](#6-audio-strategy)
-7. [Phased roadmap](#7-phased-roadmap)
-8. [Testing strategy](#8-testing-strategy)
-9. [Coding standards, branching, and definition of done](#9-coding-standards-branching-and-definition-of-done)
-10. [Risks and open questions](#10-risks-and-open-questions)
+2. [Delivery phases](#11-delivery-phases)
+3. [Architecture overview](#2-architecture-overview)
+4. [Proposed repo layout](#3-proposed-repo-layout)
+5. [Initial data model](#4-initial-data-model)
+6. [REST API outline](#5-rest-api-outline)
+7. [Audio strategy](#6-audio-strategy)
+8. [Phased roadmap](#7-phased-roadmap)
+9. [Testing strategy](#8-testing-strategy)
+10. [Coding standards, branching, and definition of done](#9-coding-standards-branching-and-definition-of-done)
+11. [Risks and open questions](#10-risks-and-open-questions)
 
 ---
 
@@ -79,10 +80,32 @@ There is one household and one primary learner in v1. Multi-child support is a l
 
 | Who | Owns |
 | --- | --- |
-| Assistant | Steps 0–5: plan, monorepo tooling, Docker Compose, migrations/seed, thin end-to-end slice, test harness and CI. Later-phase scaffolding (observability, Terraform, Cloud Run) when those steps are reached. |
-| Abhilash | Step 6 onward product features: letter sounds, CVC blending, sight-word game, progress tracking, parent view. Review of every PR. |
+| Assistant | Plan updates, Phase 1 MVP (letter sounds), and later scaffolding when those phases start. |
+| Abhilash | Review of every PR. Later product phases can be built by Abhilash or the assistant, one PR at a time. |
 
 Each step is one reviewable PR with a written definition of done. The next step does not start until the previous PR is reviewed.
+
+### 1.6 Delivery phases
+
+Work ships in phases. Each phase is usable on its own. Later phases add scope; they do not block the MVP.
+
+| Phase | Name | What ships | Out of this phase |
+| --- | --- | --- | --- |
+| **1** | **MVP** | Local Expo app. Grid of 26 letters. Tap a letter, hear its **sound** (not the letter name). Big touch targets, audio-first, no ads, no tracking. Letter catalog and audio live in the app. | API, Postgres, Docker, CVC blending, sight words, progress, parent view, cloud |
+| **2** | Learning loop | CVC blending, sight-word game, attempt recording, parent progress view | Cloud deploy, Pub/Sub, Kubernetes |
+| **3** | Shared backend | Node API, PostgreSQL, Docker Compose, typed client talking to `/v1` | GCP, app stores |
+| **4** | Production shape | Tests/CI hardening, observability, threat model, GCP, optional Kubernetes, EAS / TestFlight | Public multi-tenant product |
+
+Phase 1 definition of done:
+
+- [ ] Expo TypeScript app runs locally (web is enough to review; iOS/Android when a simulator is available).
+- [ ] All 26 letters are visible as large tap targets.
+- [ ] Tapping a letter plays that letter’s sound clip.
+- [ ] A missing clip does not crash the app.
+- [ ] TTS is not used for isolated letter sounds.
+- [ ] README explains how to start the app.
+
+The long-term stack in [§2](#2-architecture-overview) (API, Postgres, Compose) remains the target for Phase 3. Phase 1 does not wait for that stack.
 
 ---
 
@@ -90,11 +113,13 @@ Each step is one reviewable PR with a written definition of done. The next step 
 
 ### 2.1 Runtime picture (local first)
 
-Local development is the default until the later GCP phase.
+**Phase 1 MVP:** the Expo app runs on the host. Letters and sound clips are bundled. There is no API and no database yet.
 
-- **Postgres** and the **API** run in Docker Compose.
+**Phase 3 onward:** local development uses Docker Compose for Postgres and the API. Metro stays on the host.
+
+- **Postgres** and the **API** run in Docker Compose (Phase 3).
 - The **Expo dev server (Metro)** runs on the host, not in a container. See [§2.4](#24-why-expo-runs-on-the-host).
-- The Expo app (simulator, emulator, device, or browser) talks to the API over HTTP on a published host port.
+- From Phase 3, the Expo app talks to the API over HTTP on a published host port.
 
 ```mermaid
 flowchart LR
@@ -675,7 +700,7 @@ Playback notes:
 Ship only audio the project has the right to use:
 
 1. **Preferred:** record the owner’s (or a consenting adult’s) voice. Family recordings used only in this private app are the simplest license story. Keep a short note in the repo: who recorded, when, and that the clips are for this project.
-2. **Acceptable:** clips with an explicit license that allows redistribution in an app (for example CC0 / public domain), with the source and license recorded next to the asset.
+2. **Acceptable:** clips with an explicit license that allows redistribution in an app (for example CC0 / public domain), with the source and license recorded next to the asset. Phase 1 may ship a CC0 letter-sound set so the MVP is usable before family recordings exist; a parent listening pass is still required.
 3. **Do not use:** ripped clips from commercial phonics programs, YouTube, or TTS output whose terms forbid this use. Do not assume “educational” means free to redistribute.
 
 If a clip’s license is unclear, leave the asset out and track it as missing. The UI should handle a missing clip without crashing.
@@ -688,22 +713,20 @@ Asset keys in the database (`phonemes/k`, `words/cat`) stay stable if a file is 
 
 Each step is one PR. Review happens before the next step starts.
 
-Scaffolding steps (0–5) prove the repo, containers, data, wiring, tests, and CI. Feature steps (6+) are written as user stories so they can become GitHub issues. Later-phase steps cover production concerns: observability, security, cloud deploy, and optional messaging.
+Delivery is grouped into the phases in [§1.6](#16-delivery-phases). Phase 1 is the letter-sounds MVP. Later numbered steps below still apply, but they land after the MVP unless a step is required to ship letter sounds.
 
 ```mermaid
 flowchart LR
-  S0["0 Plan"] --> S1["1 Monorepo"]
-  S1 --> S2["2 Compose"]
-  S2 --> S3["3 Migrations"]
-  S3 --> S4["4 Thin slice"]
-  S4 --> S5["5 Tests + CI"]
-  S5 --> S6["6+ Features"]
-  S6 --> Later["Later: observe, secure, GCP"]
+  P1["Phase 1 MVP<br/>letter sounds"] --> P2["Phase 2<br/>learning loop"]
+  P2 --> P3["Phase 3<br/>API + Postgres"]
+  P3 --> P4["Phase 4<br/>production shape"]
 ```
 
 ---
 
-### Step 0 — Project plan (this PR)
+### Step 0 — Project plan
+
+This step is the plan document. Phase 1 starts after the plan is updated for MVP-first delivery.
 
 **Owner:** assistant  
 **PR:** docs only (`docs/PLAN.md`, README intro)
@@ -840,10 +863,12 @@ GitHub Actions on pull request and `main`:
 
 ---
 
-### Step 6 — Letter sounds
+### Step 6 — Letter sounds (Phase 1 MVP)
 
-**Owner:** Abhilash  
+**Owner:** assistant  
 **Suggested issue title:** Letter sounds: tap a letter, hear its sound
+
+This is the MVP. It ships as a local Expo app with bundled letter data and sound clips. API, database, and Docker are not required for this step.
 
 **User story:** As a kindergarten child, I tap a big letter and hear its sound, so I can learn that letters stand for sounds.
 
