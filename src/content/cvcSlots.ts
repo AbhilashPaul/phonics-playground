@@ -1,9 +1,9 @@
 export type SlotIndex = 0 | 1 | 2;
 
 export const SLOT_LETTERS: Record<SlotIndex, readonly string[]> = {
-  0: ['b', 'c', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'w', 'z'],
+  0: ['b', 'c', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'w', 'y', 'z'],
   1: ['a', 'e', 'i', 'o', 'u'],
-  2: ['b', 'c', 'd', 'f', 'g', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'z'],
+  2: ['b', 'c', 'd', 'f', 'g', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'x', 'z'],
 };
 
 export function allowedLettersForSlot(slot: SlotIndex): readonly string[] {

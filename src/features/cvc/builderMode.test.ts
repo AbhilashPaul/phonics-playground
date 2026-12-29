@@ -20,14 +20,18 @@ test('guided swap opens only the first slot and offers m', () => {
   assert.equal(canOpenSlot('guided-swap', 0, false), true);
   assert.equal(canOpenSlot('guided-swap', 1, false), false);
   assert.equal(canOpenSlot('guided-swap', 2, false), false);
-  assert.deepEqual(lettersForPicker('guided-swap', 0), ['m']);
+  assert.deepEqual(lettersForPicker('guided-swap', 0, ['s', 'a', 't']), ['m']);
 });
 
-test('free mode opens every slot with that slot’s allowed letters', () => {
+test('free mode offers slot letters, including nonsense endings, but not unfriendly words', () => {
   assert.equal(canOpenSlot('free', 0, false), true);
   assert.equal(canOpenSlot('free', 1, false), true);
   assert.equal(canOpenSlot('free', 2, false), true);
-  assert.deepEqual(lettersForPicker('free', 1), ['a', 'e', 'i', 'o', 'u']);
+  assert.deepEqual(lettersForPicker('free', 1, ['s', 'a', 't']), ['a', 'e', 'i', 'o', 'u']);
+  assert.equal(lettersForPicker('free', 2, ['s', 'a', 't']).includes('f'), true);
+  assert.equal(lettersForPicker('free', 2, ['s', 'a', 't']).includes('x'), true);
+  assert.equal(lettersForPicker('free', 2, ['s', 'e', 't']).includes('x'), false);
+  assert.equal(lettersForPicker('free', 0, ['s', 'i', 't']).includes('t'), false);
 });
 
 test('busy blending keeps slots closed', () => {

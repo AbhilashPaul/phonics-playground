@@ -12,6 +12,11 @@ export const CVC_BLOCKLIST = [
   'twat',
   'dik',
   'fuc',
+  'fux',
+  'sux',
+  'dix',
+  'bum',
+  'gun',
 ] as const;
 
 const BLOCKLIST_SET = new Set<string>(CVC_BLOCKLIST);
