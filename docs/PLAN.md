@@ -17,6 +17,7 @@ A phonics learning app for early readers. This document is the source of truth f
 9. [Testing strategy](#8-testing-strategy)
 10. [Coding standards, branching, and definition of done](#9-coding-standards-branching-and-definition-of-done)
 11. [Risks and open questions](#10-risks-and-open-questions)
+12. [Vowels, consonants, and CVC design](DESIGN-VOWELS-CVC.md)
 
 ---
 
@@ -29,9 +30,10 @@ Build a kid-friendly phonics app that an early reader can use with almost no rea
 | # | Learning area | What the child does |
 | --- | --- | --- |
 | 1 | Letter sounds | Tap a letter, hear its sound (not the letter name). |
-| 2 | CVC blending | Hear and see a simple word such as **c-a-t**, with each sound highlighting as it plays, then the blended word. |
-| 3 | Sight words | Practice Dolch / Fry pre-primer words (`the`, `and`, `is`, …) as a light game that awards stars. |
-| 4 | Progress | Attempts are recorded. A parent view shows which sounds and words are still mixed up. |
+| 2 | Vowels and consonants | Learn that letters come in two kinds, then sort a few letters into those groups. |
+| 3 | CVC blending | Hear and see a simple word such as **s-a-t**, with each sound highlighting as it plays, then the blended word. |
+| 4 | Sight words | Practice Dolch / Fry pre-primer words (`the`, `and`, `is`, …) as a light game that awards stars. |
+| 5 | Progress | Attempts are recorded. A parent view shows which sounds and words are still mixed up. |
 
 Kid-facing constraints:
 
@@ -81,7 +83,7 @@ Work ships in phases. Each phase is usable on its own. Later phases add scope; t
 | Phase | Name | What ships | Out of this phase |
 | --- | --- | --- | --- |
 | **1** | **MVP** | Local Expo app. Grid of 26 letters. Tap a letter, hear its **sound** (not the letter name). Big touch targets, audio-first, no ads, no tracking. Letter catalog and audio live in the app. | API, Postgres, Docker, CVC blending, sight words, progress, parent view, cloud |
-| **2** | Learning loop | CVC blending, sight-word game, attempt recording, parent progress view | Cloud deploy, Pub/Sub, Kubernetes |
+| **2** | Learning loop | Vowels and consonants, then CVC word building. Later: sight-word game, attempt recording, parent progress view. Design: [DESIGN-VOWELS-CVC.md](DESIGN-VOWELS-CVC.md). | Cloud deploy, Pub/Sub, Kubernetes |
 | **3** | Shared backend | Node API, PostgreSQL, Docker Compose, typed client talking to `/v1` | GCP, app stores |
 | **4** | Production shape | Tests/CI hardening, observability, threat model, GCP, optional Kubernetes, EAS / TestFlight | Public multi-tenant product |
 
@@ -702,12 +704,14 @@ Asset keys in the database (`phonemes/k`, `words/cat`) stay stable if a file is 
 
 Each step is one PR. Review happens before the next step starts.
 
-Delivery is grouped into the phases in [§1.6](#16-delivery-phases). Phase 1 is the letter-sounds MVP. Later numbered steps below still apply, but they land after the MVP unless a step is required to ship letter sounds.
+Delivery is grouped into the phases in [§1.6](#16-delivery-phases). Phase 1 is the letter-sounds MVP. The next learning design is [DESIGN-VOWELS-CVC.md](DESIGN-VOWELS-CVC.md): vowels and consonants first, then CVC word building. Later numbered steps below still apply, but they land after the MVP unless a step is required to ship letter sounds.
 
 ```mermaid
 flowchart LR
-  P1["Phase 1 MVP<br/>letter sounds"] --> P2["Phase 2<br/>learning loop"]
-  P2 --> P3["Phase 3<br/>API + Postgres"]
+  P1["Phase 1 MVP<br/>letter sounds"] --> P2a["Phase 2a<br/>vowels and consonants"]
+  P2a --> P2b["Phase 2b<br/>CVC word builder"]
+  P2b --> P2c["Phase 2c<br/>sight words and progress"]
+  P2c --> P3["Phase 3<br/>API + Postgres"]
   P3 --> P4["Phase 4<br/>production shape"]
 ```
 
@@ -871,11 +875,25 @@ This is the MVP. It ships as a local Expo app with bundled letter data and sound
 
 ---
 
+### Step 6b — Vowels and consonants
+
+**Suggested issue title:** Teach vowels and consonants before word building
+
+Design: [DESIGN-VOWELS-CVC.md](DESIGN-VOWELS-CVC.md#feature-1--introducing-vowels-and-consonants).
+
+**User story:** As a child, I learn that some letters are vowels and some are consonants, so I can later see the vowel in the middle of a short word.
+
+This step comes before CVC blending. It stays in the local Expo app.
+
+---
+
 ### Step 7 — CVC blending
 
 **Suggested issue title:** Blend CVC words with sounds highlighting in order
 
-**User story:** As a child, I see a word like **cat**, hear `/k/` `/æ/` `/t/` while each letter highlights, then hear “cat,” so I can connect sounds to a spoken word.
+Design: [DESIGN-VOWELS-CVC.md](DESIGN-VOWELS-CVC.md#feature-2--cvc-word-builder).
+
+**User story:** As a child, I see a word like **sat**, hear `/s/` `/a/` `/t/` while each letter highlights, then hear “sat,” so I can connect sounds to a spoken word. The first slice uses starter letters such as `s a t m`, not the full later word pool.
 
 **Acceptance criteria**
 
@@ -1135,6 +1153,7 @@ Resolve these in the PR that first needs the answer. Defaults are listed so work
 10. **Public GitHub repo.** The repo is public. Do not commit private recordings; keep personal clips out of git or use a private asset store later.
 11. **Cloud region.** Default when deploying: a GCP region close to the intended users. Confirm at Step 13.
 12. **Analytics events.** Default: no third-party analytics ever. First-party Pub/Sub events in Step 14 stay inside the GCP project.
+13. **Vowels, consonants, and CVC.** Defaults and open questions are in [DESIGN-VOWELS-CVC.md](DESIGN-VOWELS-CVC.md#open-questions).
 
 ---
 

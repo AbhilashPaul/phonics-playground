@@ -6,6 +6,8 @@ The learner sees all 26 letters as large tap targets. Each tap plays that letter
 
 **Plan:** [docs/PLAN.md](docs/PLAN.md)
 
+**Next learning design:** [docs/DESIGN-VOWELS-CVC.md](docs/DESIGN-VOWELS-CVC.md) — vowels and consonants, then CVC word building.
+
 ## Run the MVP
 
 ```bash
