@@ -8,6 +8,15 @@ export type CvcAttempt = {
 
 const attempts: CvcAttempt[] = [];
 const realWordBlends = new Map<string, number>();
+let cvcGuidedComplete = false;
+
+export function isCvcGuidedComplete(): boolean {
+  return cvcGuidedComplete;
+}
+
+export function markCvcGuidedComplete(): void {
+  cvcGuidedComplete = true;
+}
 
 export function recordCvcAttempt(attempt: CvcAttempt): void {
   attempts.push(attempt);

@@ -24,11 +24,12 @@ npm start
 ## Try the word builder
 
 1. On the letter screen, tap the three-tile button to open Words.
-2. The first word is `sat`. Tap the play button to hear the sounds, then the word.
-3. Tap the first slot and choose `m` to make `mat`, then play again.
-4. After that, tap any slot to change it. The middle slot only offers vowels.
-5. Real words show a star and a placeholder picture. Tap `?` to hear a short meaning.
-6. Made-up words still blend, and `?` says they are silly words.
+2. The first word is `sat`. Slots stay locked until you tap ▶. The screen says **Tap ▶ to hear sat**.
+3. After that blend, the first slot opens and the screen says **Tap S, then choose M**. Blend `mat`.
+4. Then any slot can change. The middle slot only offers vowels. Tap **Free play** to skip the guided start.
+5. After the guided start is finished or skipped, opening Words again goes straight to free play.
+6. Real words show a star and a placeholder picture. Tap **What does it mean?** to hear a short meaning.
+7. Made-up words still blend, and **What does it mean?** says they are silly words.
 
 Word lists, definitions, and the blocklist live in `src/content/`. Placeholder pictures are emoji until drawings are added. Whole-word audio uses device speech until recorded clips exist. A caregiver should review the definitions and blocklist.
 

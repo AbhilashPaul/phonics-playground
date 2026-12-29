@@ -4,15 +4,27 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { blendEnding } from '../../audio/blendPlan';
 import { playWholeWord, recordedWordClip, speakAloud } from '../../audio/playWord';
 import { classifyCvc } from '../../content/classifyCvc';
-import { allowedLettersForSlot, wordFromLetters, type SlotIndex } from '../../content/cvcSlots';
+import { wordFromLetters, type SlotIndex } from '../../content/cvcSlots';
 import { meaningForWord, pictureForWord } from '../../content/cvcWords';
 import { LetterTile } from '../../LetterTile';
 import { LETTER_SOUNDS } from '../../letters';
 import { playLetterSound, playLetterSoundAndWait } from '../../playLetterSound';
-import { recordCvcAttempt, sessionStarCount } from '../../progress/localProgress';
+import {
+  isCvcGuidedComplete,
+  markCvcGuidedComplete,
+  recordCvcAttempt,
+  sessionStarCount,
+} from '../../progress/localProgress';
 import { borderWidth, colors, fontSize, fontWeight, radius, size, space } from '../../theme';
-
-type Mode = 'guided-blend' | 'guided-swap' | 'free';
+import {
+  canOpenSlot,
+  initialBuilderMode,
+  lettersForPicker,
+  modeAfterBlend,
+  nextStepHint,
+  skipToFreeMode,
+  type BuilderMode,
+} from './builderMode';
 
 type CvcBuilderScreenProps = {
   onBack: () => void;
@@ -28,13 +40,14 @@ function soundFor(letter: string): number | undefined {
 
 export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
   const [letters, setLetters] = useState<[string, string, string]>(['s', 'a', 't']);
-  const [mode, setMode] = useState<Mode>('guided-blend');
+  const [mode, setMode] = useState<BuilderMode>(() => initialBuilderMode(isCvcGuidedComplete()));
   const [pickerSlot, setPickerSlot] = useState<SlotIndex | null>(null);
   const [highlight, setHighlight] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [nudgeBlend, setNudgeBlend] = useState(false);
   const [result, setResult] = useState<'real' | 'nonsense' | 'blocked' | null>(null);
   const [meaningText, setMeaningText] = useState<string | null>(null);
-  const [stars, setStars] = useState(0);
+  const [stars, setStars] = useState(sessionStarCount);
 
   const word = wordFromLetters(letters);
   const wordClass = classifyCvc(letters);
@@ -44,31 +57,28 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
     if (pickerSlot == null) {
       return [];
     }
-    if (mode === 'guided-swap' && pickerSlot === 0) {
-      return ['m'];
-    }
-    return [...allowedLettersForSlot(pickerSlot)];
+    return [...lettersForPicker(mode, pickerSlot)];
   }, [mode, pickerSlot]);
 
-  function canOpenSlot(slot: SlotIndex): boolean {
-    if (busy) {
-      return false;
-    }
-    if (mode === 'guided-blend') {
-      return false;
-    }
-    if (mode === 'guided-swap') {
-      return slot === 0;
-    }
-    return true;
-  }
-
   async function handleSlotPress(slot: SlotIndex) {
-    if (!canOpenSlot(slot)) {
+    if (!canOpenSlot(mode, slot, busy)) {
+      if (mode === 'guided-blend' && !busy) {
+        setNudgeBlend(true);
+      }
       await playLetterSound(soundFor(letters[slot]));
       return;
     }
+    setNudgeBlend(false);
     setPickerSlot(slot);
+    setResult(null);
+    setMeaningText(null);
+  }
+
+  function enterFreeMode() {
+    markCvcGuidedComplete();
+    setMode(skipToFreeMode());
+    setPickerSlot(null);
+    setNudgeBlend(false);
     setResult(null);
     setMeaningText(null);
   }
@@ -92,47 +102,56 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
     }
     setBusy(true);
     setPickerSlot(null);
+    setNudgeBlend(false);
     setResult(null);
     setMeaningText(null);
 
-    for (let index = 0; index < 3; index += 1) {
-      setHighlight(index);
-      await playLetterSoundAndWait(soundFor(letters[index]));
-    }
-    setHighlight(null);
-
-    const ending = blendEnding(wordClass, recordedWordClip(word) != null);
-    if (wordClass === 'nonsense') {
+    try {
       for (let index = 0; index < 3; index += 1) {
         setHighlight(index);
         await playLetterSoundAndWait(soundFor(letters[index]));
       }
       setHighlight(null);
-    } else if (ending === 'tts-word' || ending === 'recorded-word') {
-      await playWholeWord(word, wordClass);
+
+      const ending = blendEnding(wordClass, recordedWordClip(word) != null);
+      if (wordClass === 'nonsense') {
+        for (let index = 0; index < 3; index += 1) {
+          setHighlight(index);
+          await playLetterSoundAndWait(soundFor(letters[index]));
+        }
+        setHighlight(null);
+      } else if (ending === 'tts-word' || ending === 'recorded-word') {
+        await playWholeWord(word, wordClass);
+      }
+
+      const completed = wordClass === 'real' || wordClass === 'nonsense';
+      recordCvcAttempt({
+        word,
+        wordClass,
+        mode: mode === 'free' ? 'free' : 'guided',
+        completedBlend: completed,
+        at: Date.now(),
+      });
+      setStars(sessionStarCount());
+
+      if (wordClass === 'real' || wordClass === 'nonsense' || wordClass === 'blocked') {
+        setResult(wordClass);
+      }
+
+      const nextMode = modeAfterBlend(mode, word);
+      setMode(nextMode);
+      if (nextMode === 'guided-swap') {
+        setPickerSlot(0);
+      }
+      if (nextMode === 'free') {
+        markCvcGuidedComplete();
+      }
+    } catch (error) {
+      console.warn('Could not blend word', error);
+    } finally {
+      setHighlight(null);
+      setBusy(false);
     }
-
-    const completed = wordClass === 'real' || wordClass === 'nonsense';
-    recordCvcAttempt({
-      word,
-      wordClass,
-      mode: mode === 'free' ? 'free' : 'guided',
-      completedBlend: completed,
-      at: Date.now(),
-    });
-    setStars(sessionStarCount());
-
-    if (wordClass === 'real' || wordClass === 'nonsense' || wordClass === 'blocked') {
-      setResult(wordClass);
-    }
-
-    if (mode === 'guided-blend' && word === 'sat') {
-      setMode('guided-swap');
-    } else if (mode === 'guided-swap' && word === 'mat') {
-      setMode('free');
-    }
-
-    setBusy(false);
   }
 
   async function handleMeaningPress() {
@@ -166,6 +185,20 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
         </Pressable>
         <Text style={styles.stars}>{'★'.repeat(Math.min(stars, 5))}</Text>
       </View>
+
+      <Text style={styles.hint}>{nextStepHint(mode, word)}</Text>
+
+      {mode !== 'free' ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Free play"
+          disabled={busy}
+          onPress={enterFreeMode}
+          style={styles.freePlayButton}
+        >
+          <Text style={styles.freePlayLabel}>Free play</Text>
+        </Pressable>
+      ) : null}
 
       <View style={styles.slots}>
         {letters.map((letter, index) => (
@@ -204,7 +237,11 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
         onPress={() => {
           void handleBlend();
         }}
-        style={[styles.blendButton, busy && styles.blendBusy]}
+        style={[
+          styles.blendButton,
+          (mode === 'guided-blend' || nudgeBlend) && styles.blendReady,
+          busy && styles.blendBusy,
+        ]}
       >
         <Text style={styles.blendLabel}>▶</Text>
       </Pressable>
@@ -275,6 +312,30 @@ const styles = StyleSheet.create({
     fontSize: 28,
     color: colors.accent,
   },
+  hint: {
+    maxWidth: size.gridMax,
+    fontSize: 22,
+    lineHeight: 30,
+    textAlign: 'center',
+    color: colors.text,
+    fontWeight: fontWeight.bold,
+  },
+  freePlayButton: {
+    minWidth: 160,
+    minHeight: 56,
+    borderRadius: radius.tile,
+    backgroundColor: colors.surface,
+    borderWidth: borderWidth.tile,
+    borderColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: space.lg,
+  },
+  freePlayLabel: {
+    fontSize: 22,
+    fontWeight: fontWeight.bold,
+    color: colors.accent,
+  },
   slots: {
     flexDirection: 'row',
     gap: space.md,
@@ -297,6 +358,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  blendReady: {
+    borderWidth: 4,
+    borderColor: colors.text,
   },
   blendBusy: {
     opacity: 0.6,
