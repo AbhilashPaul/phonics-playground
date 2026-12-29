@@ -57,8 +57,8 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
     if (pickerSlot == null) {
       return [];
     }
-    return [...lettersForPicker(mode, pickerSlot)];
-  }, [mode, pickerSlot]);
+    return [...lettersForPicker(mode, pickerSlot, letters)];
+  }, [letters, mode, pickerSlot]);
 
   async function handleSlotPress(slot: SlotIndex) {
     if (!canOpenSlot(mode, slot, busy)) {

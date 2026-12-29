@@ -1,4 +1,5 @@
-import { allowedLettersForSlot, type SlotIndex } from '../../content/cvcSlots';
+import { type SlotIndex } from '../../content/cvcSlots';
+import { lettersForKidFriendlySlot } from '../../content/cvcWords';
 
 export type BuilderMode = 'guided-blend' | 'guided-swap' | 'free';
 
@@ -19,11 +20,15 @@ export function canOpenSlot(mode: BuilderMode, slot: SlotIndex, busy: boolean): 
   return true;
 }
 
-export function lettersForPicker(mode: BuilderMode, slot: SlotIndex): readonly string[] {
+export function lettersForPicker(
+  mode: BuilderMode,
+  slot: SlotIndex,
+  letters: readonly string[],
+): readonly string[] {
   if (mode === 'guided-swap' && slot === 0) {
     return ['m'];
   }
-  return allowedLettersForSlot(slot);
+  return lettersForKidFriendlySlot(slot, letters);
 }
 
 export function modeAfterBlend(mode: BuilderMode, word: string): BuilderMode {
