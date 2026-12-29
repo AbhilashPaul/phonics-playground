@@ -893,17 +893,17 @@ This step comes before CVC blending. It stays in the local Expo app.
 
 Design: [DESIGN-VOWELS-CVC.md](DESIGN-VOWELS-CVC.md#feature-2--cvc-word-builder).
 
-**User story:** As a child, I see a word like **sat**, hear `/s/` `/a/` `/t/` while each letter highlights, then hear “sat,” so I can connect sounds to a spoken word. The first slice uses starter letters such as `s a t m`, not the full later word pool.
+**User story:** As a child, I see a word like **sat**, hear `/s/` `/a/` `/t/` while each letter highlights, then hear “sat,” so I can connect sounds to a spoken word. After a guided `sat` → `mat` swap, I can change each slot: consonants on the sides, a vowel in the middle.
 
 **Acceptance criteria**
 
-- [ ] `GET /v1/words/:id` returns ordered phonemes and graphemes.
-- [ ] Playback follows `word_phonemes.position`.
+- [ ] Guided mode starts with `sat`, then a guided swap to `mat`.
+- [ ] In free mode, tapping a slot opens a picker of that slot’s allowed letters.
+- [ ] Slot 1 and slot 3 accept allowed consonants; slot 2 accepts only vowels.
 - [ ] The active grapheme is highlighted while its clip plays.
-- [ ] After the last sound, the whole-word clip plays (or a documented fallback).
-- [ ] Child can replay; a large Next control advances to another seeded CVC word.
-- [ ] A completed blend records an attempt (or a “heard / practiced” event — decide in the PR and stick to it).
-- [ ] API integration test covers the word payload shape.
+- [ ] After the last sound, curated real words play a whole-word clip or TTS fallback; nonsense words use sound-by-sound blending; blocked strings are not celebrated.
+- [ ] A completed blend records a local attempt. API and database work stay deferred.
+- [ ] Unit tests cover slot rules and real / nonsense / blocked classification.
 
 > **Engineering focus — API design and UI state**  
 > Skills: nested REST payloads, sequencing async audio, client state.  
@@ -1153,7 +1153,7 @@ Resolve these in the PR that first needs the answer. Defaults are listed so work
 10. **Public GitHub repo.** The repo is public. Do not commit private recordings; keep personal clips out of git or use a private asset store later.
 11. **Cloud region.** Default when deploying: a GCP region close to the intended users. Confirm at Step 13.
 12. **Analytics events.** Default: no third-party analytics ever. First-party Pub/Sub events in Step 14 stay inside the GCP project.
-13. **Vowels, consonants, and CVC.** Defaults and open questions are in [DESIGN-VOWELS-CVC.md](DESIGN-VOWELS-CVC.md#open-questions).
+13. **Vowels, consonants, and CVC.** Defaults and open questions are in [DESIGN-VOWELS-CVC.md](DESIGN-VOWELS-CVC.md#open-questions). Free CVC mode lets the child change each slot, with a curated real-word list and a blocklist.
 
 ---
 
