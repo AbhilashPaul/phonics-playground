@@ -24,12 +24,28 @@ function speakWord(word: string): Promise<void> {
 
 export function speakAloud(text: string): Promise<void> {
   return new Promise((resolve) => {
-    Speech.stop();
-    Speech.speak(text, {
-      language: 'en-US',
-      onDone: () => resolve(),
-      onStopped: () => resolve(),
-      onError: () => resolve(),
-    });
+    let settled = false;
+    const finish = () => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      clearTimeout(timeout);
+      resolve();
+    };
+    const timeout = setTimeout(finish, Math.min(12000, 2000 + text.length * 90));
+
+    try {
+      Speech.stop();
+      Speech.speak(text, {
+        language: 'en-US',
+        onDone: finish,
+        onStopped: finish,
+        onError: finish,
+      });
+    } catch (error) {
+      console.warn('Could not speak text', error);
+      finish();
+    }
   });
 }

@@ -24,7 +24,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test": "node --test scripts/check-sounds.mjs && node --experimental-strip-types --import ./scripts/register-ts.mjs --test src/content/cvc.test.ts"
+    "test": "node --test scripts/check-sounds.mjs && node --experimental-strip-types --import ./scripts/register-ts.mjs --test src/content/cvc.test.ts src/features/cvc/builderMode.test.ts"
   },
   "private": true
 }
