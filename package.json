@@ -6,6 +6,7 @@
     "@expo/metro-runtime": "~58.0.19",
     "expo": "~58.1.5",
     "expo-audio": "~58.0.12",
+    "expo-speech": "~58.0.4",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -23,7 +24,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test": "node --test scripts/check-sounds.mjs"
+    "test": "node --test scripts/check-sounds.mjs && node --experimental-strip-types --import ./scripts/register-ts.mjs --test src/content/cvc.test.ts"
   },
   "private": true
 }

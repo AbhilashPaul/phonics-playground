@@ -8,6 +8,10 @@ export const colors = {
   selected: '#FF8A3D',
   text: '#3B2A1A',
   onAccent: '#FFFFFF',
+  vowel: '#E85D4C',
+  vowelSoft: '#F8D2CC',
+  consonant: '#2A9D8F',
+  consonantSoft: '#CDEBE7',
 } as const;
 
 export const space = {
@@ -27,6 +31,8 @@ export const size = {
   tile: 76,
   hero: 140,
   gridMax: 420,
+  slot: 92,
+  blend: 88,
 } as const;
 
 export const fontSize = {
