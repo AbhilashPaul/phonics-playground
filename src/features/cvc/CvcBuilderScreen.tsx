@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { blendEnding } from '../../audio/blendPlan';
+import { speechForExploredWord } from '../../audio/meaningSpeech';
 import { playWholeWord, recordedWordClip, speakAloud } from '../../audio/playWord';
 import { classifyCvc } from '../../content/classifyCvc';
 import { wordFromLetters, type SlotIndex } from '../../content/cvcSlots';
-import { meaningForWord, pictureForWord } from '../../content/cvcWords';
+import { pictureForWord } from '../../content/cvcWords';
 import { LetterTile } from '../../LetterTile';
 import { LETTER_SOUNDS } from '../../letters';
 import { playLetterSound, playLetterSoundAndWait } from '../../playLetterSound';
@@ -15,6 +16,9 @@ import {
   recordCvcAttempt,
   sessionStarCount,
 } from '../../progress/localProgress';
+import { recordExploredWord, type HistoryEntry } from '../../progress/wordHistory';
+import { clearStoredHistory, loadHistory, saveHistory } from '../../progress/wordHistoryStore';
+import { CvcHistoryScreen } from './CvcHistoryScreen';
 import { borderWidth, colors, fontSize, fontWeight, radius, size, space } from '../../theme';
 import {
   canOpenSlot,
@@ -48,6 +52,20 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
   const [result, setResult] = useState<'real' | 'nonsense' | 'blocked' | null>(null);
   const [meaningText, setMeaningText] = useState<string | null>(null);
   const [stars, setStars] = useState(sessionStarCount);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadHistory().then((entries) => {
+      if (!cancelled) {
+        setHistory((current) => (current.length > 0 ? current : entries));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const word = wordFromLetters(letters);
   const wordClass = classifyCvc(letters);
@@ -134,6 +152,14 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
       });
       setStars(sessionStarCount());
 
+      if (wordClass === 'real' || wordClass === 'nonsense') {
+        setHistory((current) => {
+          const next = recordExploredWord(current, word, wordClass, Date.now());
+          void saveHistory(next);
+          return next;
+        });
+      }
+
       if (wordClass === 'real' || wordClass === 'nonsense' || wordClass === 'blocked') {
         setResult(wordClass);
       }
@@ -159,22 +185,32 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
       return;
     }
 
-    if (result === 'nonsense') {
-      const silly = "That's a silly word!";
-      setMeaningText(silly);
-      await speakAloud(silly);
+    if (result !== 'real' && result !== 'nonsense') {
       return;
     }
-
-    const meaning = meaningForWord(word);
-    if (!meaning) {
+    const spoken = speechForExploredWord(word, result);
+    if (!spoken) {
       return;
     }
-    const spoken = meaning.example
-      ? `${meaning.definition} ${meaning.example}`
-      : meaning.definition;
     setMeaningText(spoken);
     await speakAloud(spoken);
+  }
+
+  async function handleClearHistory() {
+    setHistory([]);
+    await clearStoredHistory();
+  }
+
+  if (showHistory) {
+    return (
+      <CvcHistoryScreen
+        entries={history}
+        onBack={() => setShowHistory(false)}
+        onClear={() => {
+          void handleClearHistory();
+        }}
+      />
+    );
   }
 
   return (
@@ -182,6 +218,14 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
       <View style={styles.topRow}>
         <Pressable accessibilityRole="button" onPress={onBack} style={styles.backButton}>
           <Text style={styles.backLabel}>ABC</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="History"
+          onPress={() => setShowHistory(true)}
+          style={styles.historyButton}
+        >
+          <Text style={styles.historyLabel}>History</Text>
         </Pressable>
         <Text style={styles.stars}>{'★'.repeat(Math.min(stars, 5))}</Text>
       </View>
@@ -305,6 +349,22 @@ const styles = StyleSheet.create({
   },
   backLabel: {
     fontSize: 22,
+    fontWeight: fontWeight.bold,
+    color: colors.accent,
+  },
+  historyButton: {
+    minWidth: 104,
+    minHeight: 56,
+    borderRadius: radius.tile,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: space.md,
+    borderWidth: borderWidth.tile,
+    borderColor: colors.accentSoft,
+  },
+  historyLabel: {
+    fontSize: 20,
     fontWeight: fontWeight.bold,
     color: colors.accent,
   },
