@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { blendEnding } from '../../audio/blendPlan';
 import { speechForExploredWord } from '../../audio/meaningSpeech';
 import { playWholeWord, recordedWordClip, speakAloud } from '../../audio/playWord';
 import { classifyCvc } from '../../content/classifyCvc';
 import { wordFromLetters, type SlotIndex } from '../../content/cvcSlots';
-import { pictureForWord } from '../../content/cvcWords';
+import { isRControlledWord, needsWholeWordPlayback, pictureForWord } from '../../content/cvcWords';
 import { LetterTile } from '../../LetterTile';
 import { LETTER_SOUNDS } from '../../letters';
 import { playLetterSound, playLetterSoundAndWait } from '../../playLetterSound';
@@ -18,7 +18,8 @@ import {
 } from '../../progress/localProgress';
 import { recordExploredWord, type HistoryEntry } from '../../progress/wordHistory';
 import { clearStoredHistory, loadHistory, saveHistory } from '../../progress/wordHistoryStore';
-import { CvcHistoryScreen } from './CvcHistoryScreen';
+import { CvcHistoryPanel } from './CvcHistoryPanel';
+import { historyLayoutForWidth } from './historyLayout';
 import { borderWidth, colors, fontSize, fontWeight, radius, size, space } from '../../theme';
 import {
   canOpenSlot,
@@ -53,7 +54,8 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
   const [meaningText, setMeaningText] = useState<string | null>(null);
   const [stars, setStars] = useState(sessionStarCount);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
-  const [showHistory, setShowHistory] = useState(false);
+  const { width } = useWindowDimensions();
+  const historyLayout = historyLayoutForWidth(width);
 
   useEffect(() => {
     let cancelled = false;
@@ -125,11 +127,14 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
     setMeaningText(null);
 
     try {
-      for (let index = 0; index < 3; index += 1) {
-        setHighlight(index);
-        await playLetterSoundAndWait(soundFor(letters[index]));
+      const wholeWordOnly = wordClass === 'real' && needsWholeWordPlayback(word);
+      if (!wholeWordOnly) {
+        for (let index = 0; index < 3; index += 1) {
+          setHighlight(index);
+          await playLetterSoundAndWait(soundFor(letters[index]));
+        }
+        setHighlight(null);
       }
-      setHighlight(null);
 
       const ending = blendEnding(wordClass, recordedWordClip(word) != null);
       if (wordClass === 'nonsense') {
@@ -201,127 +206,128 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
     await clearStoredHistory();
   }
 
-  if (showHistory) {
-    return (
-      <CvcHistoryScreen
-        entries={history}
-        onBack={() => setShowHistory(false)}
-        onClear={() => {
-          void handleClearHistory();
-        }}
-      />
-    );
-  }
-
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.topRow}>
-        <Pressable accessibilityRole="button" onPress={onBack} style={styles.backButton}>
-          <Text style={styles.backLabel}>ABC</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="History"
-          onPress={() => setShowHistory(true)}
-          style={styles.historyButton}
-        >
-          <Text style={styles.historyLabel}>History</Text>
-        </Pressable>
-        <Text style={styles.stars}>{'★'.repeat(Math.min(stars, 5))}</Text>
-      </View>
+    <View style={[styles.screen, historyLayout === 'side' && styles.screenWide]}>
+      <ScrollView style={styles.builderScroll} contentContainerStyle={styles.content}>
+        <View style={styles.topRow}>
+          <Pressable accessibilityRole="button" onPress={onBack} style={styles.backButton}>
+            <Text style={styles.backLabel}>ABC</Text>
+          </Pressable>
+          <Text style={styles.stars}>{'★'.repeat(Math.min(stars, 5))}</Text>
+        </View>
 
-      <Text style={styles.hint}>{nextStepHint(mode, word)}</Text>
+        <Text style={styles.hint}>{nextStepHint(mode, word)}</Text>
 
-      {mode !== 'free' ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Free play"
-          disabled={busy}
-          onPress={enterFreeMode}
-          style={styles.freePlayButton}
-        >
-          <Text style={styles.freePlayLabel}>Free play</Text>
-        </Pressable>
-      ) : null}
+        {mode !== 'free' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Free play"
+            disabled={busy}
+            onPress={enterFreeMode}
+            style={styles.freePlayButton}
+          >
+            <Text style={styles.freePlayLabel}>Free play</Text>
+          </Pressable>
+        ) : null}
 
-      <View style={styles.slots}>
-        {letters.map((letter, index) => (
-          <LetterTile
-            key={`slot-${index}`}
-            letter={letter}
-            highlighted={highlight === index}
-            selected={pickerSlot === index}
-            large
-            onPress={() => {
-              void handleSlotPress(index as SlotIndex);
-            }}
-          />
-        ))}
-      </View>
-
-      {pickerSlot != null ? (
-        <View style={styles.picker}>
-          {pickerLetters.map((letter) => (
+        <View style={styles.slots}>
+          {letters.map((letter, index) => (
             <LetterTile
-              key={letter}
+              key={`slot-${index}`}
               letter={letter}
-              selected={mode === 'guided-swap' && letter === 'm'}
+              highlighted={highlight === index}
+              selected={pickerSlot === index}
+              large
               onPress={() => {
-                void handlePick(letter);
+                void handleSlotPress(index as SlotIndex);
               }}
             />
           ))}
         </View>
-      ) : null}
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Blend"
-        disabled={busy}
-        onPress={() => {
-          void handleBlend();
-        }}
-        style={[
-          styles.blendButton,
-          (mode === 'guided-blend' || nudgeBlend) && styles.blendReady,
-          busy && styles.blendBusy,
-        ]}
-      >
-        <Text style={styles.blendLabel}>▶</Text>
-      </Pressable>
+        {pickerSlot != null ? (
+          <View style={styles.picker}>
+            {pickerLetters.map((letter) => (
+              <LetterTile
+                key={letter}
+                letter={letter}
+                selected={mode === 'guided-swap' && letter === 'm'}
+                onPress={() => {
+                  void handlePick(letter);
+                }}
+              />
+            ))}
+          </View>
+        ) : null}
 
-      {result === 'real' ? (
-        <View style={styles.result}>
-          <Text style={styles.picture}>{picture ?? '⭐'}</Text>
-          <Text style={styles.star}>★</Text>
-        </View>
-      ) : null}
-      {result === 'nonsense' ? (
-        <View style={styles.result}>
-          <Text style={styles.picture}>🙂</Text>
-        </View>
-      ) : null}
-
-      {result === 'real' || result === 'nonsense' ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="What does it mean?"
+          accessibilityLabel="Blend"
           disabled={busy}
           onPress={() => {
-            void handleMeaningPress();
+            void handleBlend();
           }}
-          style={styles.meaningButton}
+          style={[
+            styles.blendButton,
+            (mode === 'guided-blend' || nudgeBlend) && styles.blendReady,
+            busy && styles.blendBusy,
+          ]}
         >
-          <Text style={styles.meaningButtonLabel}>What does it mean?</Text>
+          <Text style={styles.blendLabel}>▶</Text>
         </Pressable>
-      ) : null}
 
-      {meaningText ? <Text style={styles.meaningText}>{meaningText}</Text> : null}
-    </ScrollView>
+        {result === 'real' ? (
+          <View style={styles.result}>
+            <Text style={styles.picture}>{picture ?? '⭐'}</Text>
+            <Text style={styles.star}>★</Text>
+            {isRControlledWord(word) ? (
+              <Text style={styles.vowelHint}>r changes the vowel sound</Text>
+            ) : null}
+          </View>
+        ) : null}
+        {result === 'nonsense' ? (
+          <View style={styles.result}>
+            <Text style={styles.picture}>🙂</Text>
+          </View>
+        ) : null}
+
+        {result === 'real' || result === 'nonsense' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="What does it mean?"
+            disabled={busy}
+            onPress={() => {
+              void handleMeaningPress();
+            }}
+            style={styles.meaningButton}
+          >
+            <Text style={styles.meaningButtonLabel}>What does it mean?</Text>
+          </Pressable>
+        ) : null}
+
+        {meaningText ? <Text style={styles.meaningText}>{meaningText}</Text> : null}
+      </ScrollView>
+      <CvcHistoryPanel
+        entries={history}
+        layout={historyLayout}
+        onClear={() => {
+          void handleClearHistory();
+        }}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+  screenWide: {
+    flexDirection: 'row',
+  },
+  builderScroll: {
+    flex: 1,
+  },
   content: {
     paddingHorizontal: space.md,
     paddingTop: space.lg,
@@ -349,22 +355,6 @@ const styles = StyleSheet.create({
   },
   backLabel: {
     fontSize: 22,
-    fontWeight: fontWeight.bold,
-    color: colors.accent,
-  },
-  historyButton: {
-    minWidth: 104,
-    minHeight: 56,
-    borderRadius: radius.tile,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: space.md,
-    borderWidth: borderWidth.tile,
-    borderColor: colors.accentSoft,
-  },
-  historyLabel: {
-    fontSize: 20,
     fontWeight: fontWeight.bold,
     color: colors.accent,
   },
@@ -441,6 +431,14 @@ const styles = StyleSheet.create({
   star: {
     fontSize: 40,
     color: colors.accent,
+  },
+  vowelHint: {
+    maxWidth: size.gridMax,
+    fontSize: 20,
+    lineHeight: 28,
+    textAlign: 'center',
+    color: colors.text,
+    fontWeight: fontWeight.bold,
   },
   meaningButton: {
     minWidth: 220,

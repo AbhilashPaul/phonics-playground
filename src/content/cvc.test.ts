@@ -8,7 +8,9 @@ import { isAllowedSlotLetter, isLegalCvc } from './cvcSlots';
 import {
   CVC_REAL_WORDS,
   lettersForKidFriendlySlot,
+  isRControlledWord,
   meaningForWord,
+  needsWholeWordPlayback,
 } from './cvcWords';
 
 test('slot 1 accepts consonants including y, and rejects vowels, q, and x', () => {
@@ -135,6 +137,19 @@ test('common kindergarten CVC words are real and defined', () => {
     'his',
     'her',
     'for',
+    'car',
+    'jar',
+    'bar',
+    'far',
+    'fir',
+    'fur',
+    'tar',
+    'sir',
+    'son',
+    'won',
+    'put',
+    'was',
+    'ton',
   ];
 
   for (const word of sample) {
@@ -143,6 +158,23 @@ test('common kindergarten CVC words are real and defined', () => {
     assert.ok(meaning, `${word} is missing a definition`);
     assert.ok(meaning.definition.trim().length > 0, `${word} has an empty definition`);
   }
+});
+
+test('car, jar, her, and other audited words are real', () => {
+  for (const word of ['car', 'jar', 'her', 'bar', 'far', 'fir', 'fur', 'for', 'son', 'won', 'put']) {
+    assert.equal(classifyCvc(word.split('')), 'real', `${word} should be real`);
+    assert.ok(meaningForWord(word), `${word} is missing a definition`);
+  }
+});
+
+test('r-controlled and irregular vowels play as whole words', () => {
+  for (const word of ['car', 'jar', 'her', 'fir', 'fur', 'son', 'put', 'was']) {
+    assert.equal(needsWholeWordPlayback(word), true, `${word} should play as a whole word`);
+  }
+  assert.equal(isRControlledWord('car'), true);
+  assert.equal(isRControlledWord('sat'), false);
+  assert.equal(needsWholeWordPlayback('sat'), false);
+  assert.equal(needsWholeWordPlayback('saf'), false);
 });
 
 test('every curated real word is a legal CVC and not blocklisted', () => {

@@ -31,8 +31,9 @@ The word history uses `@react-native-async-storage/async-storage`. Run `npm inst
 4. Then any slot can change. The middle slot only offers vowels. Slot 1 can use `y` (`yes`). Slot 3 can use `x` (`fox`). Tap **Free play** to skip the guided start.
 5. After the guided start is finished or skipped, opening Words again goes straight to free play.
 6. Real words show a star and a placeholder picture. Tap **What does it mean?** to hear a short meaning.
-7. Made-up words still blend, and **What does it mean?** says they are silly words. Unfriendly words are not offered.
-8. Tap **History** to see explored words, newest first. Tap a word to hear its meaning. A refresh keeps the list. **Clear history** asks for confirmation first.
+7. Words like `car`, `jar`, and `her` are real. The r changes the vowel, so the app plays the whole word and shows **r changes the vowel sound**. Other real words with a different vowel sound, such as `son` and `put`, also play as whole words.
+8. Made-up words still blend, and **What does it mean?** says they are silly words. Unfriendly words are not offered.
+9. Explored words stay on the Words screen, newest first. On a wide screen they sit in a side panel. On a phone they sit in a strip under the builder. Tap a word to hear its meaning. A refresh keeps the list. **Clear** asks for confirmation first.
 
 Word lists, definitions, and the blocklist live in `src/content/`. Placeholder pictures are emoji until drawings are added. Whole-word audio uses device speech until recorded clips exist. A caregiver should review the definitions and blocklist.
 
