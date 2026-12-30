@@ -124,7 +124,12 @@ export function CvcHistoryPanel({ entries, layout, onClear }: CvcHistoryPanelPro
       )}
 
       {spokenText && !confirmClear ? (
-        <Text style={compact ? styles.spokenCompact : styles.spoken}>{spokenText}</Text>
+        <Text
+          numberOfLines={compact ? 2 : 4}
+          style={compact ? styles.spokenCompact : styles.spoken}
+        >
+          {spokenText}
+        </Text>
       ) : null}
     </View>
   );
@@ -142,12 +147,14 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   strip: {
+    flexShrink: 0,
+    maxHeight: 196,
     borderTopWidth: borderWidth.tile,
     borderTopColor: colors.accentSoft,
     backgroundColor: colors.tile,
     paddingHorizontal: space.md,
     paddingTop: space.sm,
-    paddingBottom: space.sm,
+    paddingBottom: space.md,
     gap: space.sm,
   },
   header: {
