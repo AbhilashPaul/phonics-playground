@@ -14,7 +14,7 @@ import { speechForExploredWord } from '../../audio/meaningSpeech';
 import { playWholeWord, recordedWordClip, speakAloud } from '../../audio/playWord';
 import { classifyCvc } from '../../content/classifyCvc';
 import { wordFromLetters, type SlotIndex } from '../../content/cvcSlots';
-import { isRControlledWord, needsWholeWordPlayback, pictureForWord } from '../../content/cvcWords';
+import { needsWholeWordPlayback, pictureForWord, vowelHintForWord } from '../../content/cvcWords';
 import { LetterTile } from '../../LetterTile';
 import { LETTER_SOUNDS } from '../../letters';
 import { playLetterSound, playLetterSoundAndWait } from '../../playLetterSound';
@@ -305,8 +305,8 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
           <View style={styles.result}>
             <Text style={styles.picture}>{picture ?? '⭐'}</Text>
             <Text style={styles.star}>★</Text>
-            {isRControlledWord(word) ? (
-              <Text style={styles.vowelHint}>r changes the vowel sound</Text>
+            {vowelHintForWord(word) ? (
+              <Text style={styles.vowelHint}>{vowelHintForWord(word)}</Text>
             ) : null}
           </View>
         ) : null}

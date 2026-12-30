@@ -233,6 +233,46 @@ export const CVC_REAL_WORDS = [
   'wit',
   'wok',
   'zig',
+  'boy',
+  'toy',
+  'joy',
+  'soy',
+  'day',
+  'say',
+  'may',
+  'pay',
+  'hay',
+  'lay',
+  'ray',
+  'way',
+  'bay',
+  'key',
+  'buy',
+  'guy',
+  'jay',
+  'hey',
+  'cow',
+  'how',
+  'now',
+  'wow',
+  'bow',
+  'mow',
+  'row',
+  'low',
+  'tow',
+  'sow',
+  'saw',
+  'paw',
+  'jaw',
+  'raw',
+  'law',
+  'caw',
+  'new',
+  'few',
+  'dew',
+  'sew',
+  'mew',
+  'gay',
 ] as const;
 
 export type CvcRealWord = (typeof CVC_REAL_WORDS)[number];
@@ -268,10 +308,43 @@ export function isRControlledWord(word: string): boolean {
   return R_CONTROLLED_SET.has(word.toLowerCase());
 }
 
+export function isYEndingWord(word: string): boolean {
+  const key = word.toLowerCase();
+  return isCuratedRealWord(key) && key.endsWith('y');
+}
+
+export function isWEndingWord(word: string): boolean {
+  const key = word.toLowerCase();
+  return isCuratedRealWord(key) && key.endsWith('w');
+}
+
+/** Friendly hint when a letter changes the usual vowel sound. */
+export function vowelHintForWord(word: string): string | null {
+  const key = word.toLowerCase();
+  if (!isCuratedRealWord(key)) {
+    return null;
+  }
+  if (R_CONTROLLED_SET.has(key)) {
+    return 'r changes the vowel sound';
+  }
+  if (key.endsWith('y')) {
+    return 'y changes the vowel sound';
+  }
+  if (key.endsWith('w')) {
+    return 'w changes the vowel sound';
+  }
+  return null;
+}
+
 /** Letter-by-letter short vowel sounds would teach the wrong vowel. */
 export function needsWholeWordPlayback(word: string): boolean {
   const key = word.toLowerCase();
-  return R_CONTROLLED_SET.has(key) || IRREGULAR_VOWEL_SET.has(key);
+  return (
+    R_CONTROLLED_SET.has(key) ||
+    IRREGULAR_VOWEL_SET.has(key) ||
+    isYEndingWord(key) ||
+    isWEndingWord(key)
+  );
 }
 
 
@@ -507,6 +580,46 @@ export const WORD_PICTURES: Record<string, string> = {
   wit: '🧠',
   wok: '🥘',
   zig: '〰️',
+  boy: '👦',
+  toy: '🧸',
+  joy: '😊',
+  soy: '🥛',
+  day: '🌞',
+  say: '💬',
+  may: '🌤️',
+  pay: '💵',
+  hay: '🌾',
+  lay: '📘',
+  ray: '🌤️',
+  way: '🛤️',
+  bay: '⛵',
+  key: '🔑',
+  buy: '🛒',
+  guy: '🧑',
+  jay: '🐦',
+  hey: '👋',
+  cow: '🐮',
+  how: '❓',
+  now: '⏰',
+  wow: '🌈',
+  bow: '🎀',
+  mow: '🌱',
+  row: '🪑',
+  low: '⬇️',
+  tow: '🛻',
+  sow: '🐷',
+  saw: '🪚',
+  paw: '🐾',
+  jaw: '🦷',
+  raw: '🥕',
+  law: '📜',
+  caw: '🐦‍⬛',
+  new: '✨',
+  few: '🐦',
+  dew: '💧',
+  sew: '🧵',
+  mew: '🐱',
+  gay: '😊',
 };
 
 export function pictureForWord(word: string): string | undefined {
@@ -753,6 +866,46 @@ export const WORD_MEANINGS: Record<CvcRealWord, WordMeaning> = {
   wit: { definition: "Wit means a quick, funny mind.", example: "The joke shows wit." },
   wok: { definition: "A wok is a round pan for cooking.", example: "Vegetables cook in a wok." },
   zig: { definition: "Zig means to turn one way, then the other.", example: "The path can zig and zag." },
+  boy: { definition: "A boy is a male child.", example: "The boy flies a kite." },
+  toy: { definition: "A toy is something you play with.", example: "The toy car is red." },
+  joy: { definition: "Joy means a happy feeling.", example: "The party fills us with joy." },
+  soy: { definition: "Soy comes from soybeans.", example: "Soy milk is in the cup." },
+  day: { definition: "A day is the time from morning to night.", example: "Today is a sunny day." },
+  say: { definition: "Say means to speak words.", example: "Say hello to your pal." },
+  may: { definition: "May means something is allowed or possible.", example: "You may play outside." },
+  pay: { definition: "Pay means to give money for something.", example: "We pay for the apples." },
+  hay: { definition: "Hay is dried grass for animals.", example: "The horse eats hay." },
+  lay: { definition: "Lay means to put something down.", example: "Lay the book on the table." },
+  ray: { definition: "A ray is a line of light.", example: "A sun ray comes in the window." },
+  way: { definition: "A way is a path or how to do something.", example: "This way leads to the park." },
+  bay: { definition: "A bay is a curve of water by the land.", example: "Boats rest in the bay." },
+  key: { definition: "A key opens a lock.", example: "The key opens the door." },
+  buy: { definition: "Buy means to get something with money.", example: "We buy milk at the store." },
+  guy: { definition: "A guy is a person, often a boy or man.", example: "The guy waves hello." },
+  jay: { definition: "A jay is a bird with bright feathers.", example: "The jay sits in the tree." },
+  hey: { definition: "Hey is a friendly way to get attention.", example: "Hey, come and play." },
+  cow: { definition: "A cow is a farm animal that gives milk.", example: "The cow says moo." },
+  how: { definition: "How asks about the way something happens.", example: "How do you make a kite?" },
+  now: { definition: "Now means at this time.", example: "We can play now." },
+  wow: { definition: "Wow means something is surprising or great.", example: "Wow, look at the rainbow." },
+  bow: { definition: "A bow can be a knot of ribbon.", example: "The gift has a red bow." },
+  mow: { definition: "Mow means to cut grass.", example: "Dad can mow the lawn." },
+  row: { definition: "A row is a line of things.", example: "The chairs sit in a row." },
+  low: { definition: "Low means not high.", example: "The shelf is low." },
+  tow: { definition: "Tow means to pull something along.", example: "The truck can tow a car." },
+  sow: { definition: "A sow is a mother pig.", example: "The sow stays with her piglets." },
+  saw: { definition: "A saw is a tool that cuts wood.", example: "The saw cuts the board." },
+  paw: { definition: "A paw is an animal foot.", example: "The dog lifts a paw." },
+  jaw: { definition: "A jaw is the bone that holds your teeth.", example: "Open your jaw to take a bite." },
+  raw: { definition: "Raw means not cooked.", example: "A carrot can be eaten raw." },
+  law: { definition: "A law is a rule people follow.", example: "A law helps keep people safe." },
+  caw: { definition: "Caw is the sound a crow makes.", example: "The crow says caw." },
+  new: { definition: "New means not old.", example: "I have a new book." },
+  few: { definition: "Few means a small number.", example: "A few birds sit on the fence." },
+  dew: { definition: "Dew is tiny drops of water on grass.", example: "Dew shines on the grass." },
+  sew: { definition: "Sew means to join cloth with a needle.", example: "Mom can sew a button." },
+  mew: { definition: "Mew is a small cat sound.", example: "The kitten can mew." },
+  gay: { definition: "Gay means happy and cheerful.", example: "The party was bright and gay." },
 };
 
 export function meaningForWord(word: string): WordMeaning | null {

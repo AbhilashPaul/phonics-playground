@@ -235,14 +235,15 @@ The app enforces a slightly stricter letter set so the rule does not lie.
 | --- | --- | --- | --- |
 | 1 | Consonant | `b c d f g h j k l m n p r s t v w y z` | `q`, `x` |
 | 2 | Vowel | `a e i o u` | all consonants, including `y` |
-| 3 | Consonant | `b c d f g k l m n p r s t v x z` | `q`, `y`, `w`, `h`, `j` |
+| 3 | Consonant | `b c d f g k l m n p r s t v w x y z` | `q`, `h`, `j` |
 
 Why those exclusions:
 
 - `q` almost never stands alone in a short CVC word.
 - `x` at the start is not a usual kindergarten CVC onset. At the end it spells `/ks/` in common words such as `fox`, `box`, and `six`, so slot 3 allows `x`.
-- `y` at the start is a consonant in words such as `yes`, `yet`, `yak`, and `yum`. At the end of a short word it usually acts like a vowel, so slot 3 still hides `y`.
-- `w`, `h`, and `j` rarely end a kindergarten CVC word with their usual sound. Keep them available in slot 1 (`win`, `hat`, `jam`) and hide them in slot 3.
+- `y` at the start is a consonant in words such as `yes`, `yet`, `yak`, and `yum`. At the end it helps spell vowel teams in common words such as `boy`, `toy`, `day`, and `key`, so slot 3 allows `y`. Those words play as a whole word, with the hint **y changes the vowel sound**.
+- `w` at the end helps spell vowel teams in common words such as `cow`, `saw`, and `new`, so slot 3 allows `w`. Those words play as a whole word, with the hint **w changes the vowel sound**.
+- `h` and `j` stay hidden in slot 3. Common kid words that end with those letters, such as `ash` or words that start with a vowel, are outside these slot rules. `bah` is not needed.
 - `c` and `k` are both allowed. In this phase both use the hard sounds already in the clip set. Soft `c` is a later lesson.
 
 First guided words still use the smaller starter set `m s f l t p n c` plus `a` and `i`. Free mode can offer the wider allowed set above.
@@ -447,7 +448,7 @@ No migrations in the CVC PRs.
 
 | Layer | What to cover |
 | --- | --- |
-| Unit | Slot 1 accepts `y` and rejects `a`, `q`, `x`; slot 2 accepts only `a e i o u`; slot 3 accepts `x` and rejects `w`, `h`, `j`, `q`, `y` |
+| Unit | Slot 1 accepts `y` and rejects `a`, `q`, `x`; slot 2 accepts only `a e i o u`; slot 3 accepts `x`, `y`, and `w`, and rejects `h`, `j`, `q` |
 | Unit | `sat` is `real`; `saf` is `nonsense` if not curated; a blocklisted string is `blocked` even if someone adds it to the real-word list |
 | Unit | Blend order is letter, letter, letter, then the class-specific ending; nonsense does not call TTS; blocked does not play a whole word |
 | Unit | Guided swap changes only slot 1 from `sat` to `mat` |
@@ -501,14 +502,14 @@ Sight words, caregiver progress view, API, and database stay after these slices.
 
 Defaults are listed so implementation is not blocked.
 
-1. **Is `y` a vowel here?** Default: no. Treat `y` as a consonant in sorting. Allow `y` in CVC slot 1 (`yes`, `yum`) and hide it in slot 3.
+1. **Is `y` a vowel here?** Default: no. Treat `y` as a consonant in sorting. Allow `y` in CVC slot 1 (`yes`, `yum`) and in slot 3 (`boy`, `day`, `key`).
 2. **Drag or tap for sorting?** Default: tap the letter, then tap a group.
 3. **Unlock threshold.** Default: 4 of 5 check items correct.
 4. **Picture source.** Default: original drawings in the repo, with a license note.
 5. **Whole-word audio.** Default: recorded clip for curated real words when available; TTS only for curated real words with no clip yet; nonsense uses sound-by-sound only.
 6. **How to change a slot.** Default: tap the slot to open a picker of that slot’s letters. Do not use tap-to-cycle.
 7. **When free mode starts.** Default: after the guided `sat` blend and `sat` → `mat` swap.
-8. **Slot 3 exclusions.** Default: hide `q`, `y`, `w`, `h`, and `j` in the last slot. Allow `x` so words such as `fox` and `six` can be built.
+8. **Slot 3 exclusions.** Default: hide `q`, `h`, and `j` in the last slot. Allow `x`, `y`, and `w` so words such as `fox`, `boy`, and `cow` can be built.
 9. **Nonsense words.** Default: blend them playfully, with no picture and no star.
 10. **Blocklist handling.** Default: the picker does not offer a letter that would finish a blocklisted word. If one is somehow present, letter sounds only, no picture, no star, no whole-word audio.
 11. **First vowels in CVC.** Default: guided mode starts with `a`; free mode offers all five short vowels.
