@@ -21,6 +21,8 @@ Then open the local Expo web URL. For a phone or simulator:
 npm start
 ```
 
+The word history uses `@react-native-async-storage/async-storage`. Run `npm install` after pulling this change. If you use a custom dev build instead of Expo Go, rebuild that native app after installing.
+
 ## Try the word builder
 
 1. On the letter screen, tap the three-tile button to open Words.
@@ -30,6 +32,7 @@ npm start
 5. After the guided start is finished or skipped, opening Words again goes straight to free play.
 6. Real words show a star and a placeholder picture. Tap **What does it mean?** to hear a short meaning.
 7. Made-up words still blend, and **What does it mean?** says they are silly words. Unfriendly words are not offered.
+8. Tap **History** to see explored words, newest first. Tap a word to hear its meaning. A refresh keeps the list. **Clear history** asks for confirmation first.
 
 Word lists, definitions, and the blocklist live in `src/content/`. Placeholder pictures are emoji until drawings are added. Whole-word audio uses device speech until recorded clips exist. A caregiver should review the definitions and blocklist.
 
