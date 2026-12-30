@@ -28,6 +28,8 @@ import { recordExploredWord, type HistoryEntry } from '../../progress/wordHistor
 import { clearStoredHistory, loadHistory, saveHistory } from '../../progress/wordHistoryStore';
 import { CvcHistoryPanel } from './CvcHistoryPanel';
 import { historyLayoutForWidth } from './historyLayout';
+import { TimerControls } from '../timer/TimerControls';
+import type { PlayTimerState } from '../../progress/playTimer';
 import {
   borderWidth,
   colors,
@@ -51,6 +53,12 @@ import {
 
 type CvcBuilderScreenProps = {
   onBack: () => void;
+  timerState: PlayTimerState;
+  remainingLabel: string | null;
+  lastMinute: boolean;
+  locked: boolean;
+  onStartTimer: (minutes: number) => void;
+  onTurnOffTimer: () => void;
 };
 
 const SOUND_BY_LETTER = new Map(
@@ -61,7 +69,15 @@ function soundFor(letter: string): number | undefined {
   return SOUND_BY_LETTER.get(letter.toLowerCase());
 }
 
-export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
+export function CvcBuilderScreen({
+  onBack,
+  timerState,
+  remainingLabel,
+  lastMinute,
+  locked,
+  onStartTimer,
+  onTurnOffTimer,
+}: CvcBuilderScreenProps) {
   const [letters, setLetters] = useState<[string, string, string]>(['s', 'a', 't']);
   const [mode, setMode] = useState<BuilderMode>(() => initialBuilderMode(isCvcGuidedComplete()));
   const [pickerSlot, setPickerSlot] = useState<SlotIndex | null>(null);
@@ -101,6 +117,9 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
   }, [letters, mode, pickerSlot]);
 
   async function handleSlotPress(slot: SlotIndex) {
+    if (locked) {
+      return;
+    }
     if (!canOpenSlot(mode, slot, busy)) {
       if (mode === 'guided-blend' && !busy) {
         setNudgeBlend(true);
@@ -125,6 +144,9 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
   }, [compactPicker, pickerSlot]);
 
   function enterFreeMode() {
+    if (locked) {
+      return;
+    }
     markCvcGuidedComplete();
     setMode(skipToFreeMode());
     setPickerSlot(null);
@@ -134,7 +156,7 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
   }
 
   async function handlePick(letter: string) {
-    if (pickerSlot == null) {
+    if (locked || pickerSlot == null) {
       return;
     }
     const next: [string, string, string] = [...letters];
@@ -147,7 +169,7 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
   }
 
   async function handleBlend() {
-    if (busy) {
+    if (busy || locked) {
       return;
     }
     setBusy(true);
@@ -216,7 +238,7 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
   }
 
   async function handleMeaningPress() {
-    if (busy || result == null || result === 'blocked') {
+    if (locked || busy || result == null || result === 'blocked') {
       return;
     }
 
@@ -251,6 +273,13 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
           >
             <Text style={styles.backLabel}>ABC</Text>
           </Pressable>
+          <TimerControls
+            state={timerState}
+            remainingLabel={remainingLabel}
+            lastMinute={lastMinute}
+            onStart={onStartTimer}
+            onTurnOff={onTurnOffTimer}
+          />
           <View style={styles.starPill}>
             <Text style={styles.stars}>★ {Math.min(stars, 99)}</Text>
           </View>
