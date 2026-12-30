@@ -11,6 +11,7 @@ type LetterTileProps = {
   kind?: LetterKind;
   disabled?: boolean;
   large?: boolean;
+  compact?: boolean;
   onPress: () => void;
 };
 
@@ -25,6 +26,7 @@ export function LetterTile({
   kind,
   disabled = false,
   large = false,
+  compact = false,
   onPress,
 }: LetterTileProps) {
   const resolvedKind = kind ?? letterKind(letter);
@@ -37,6 +39,7 @@ export function LetterTile({
       onPress={onPress}
       style={({ pressed }) => [
         styles.tile,
+        compact && styles.tileCompact,
         large && styles.tileLarge,
         resolvedKind === 'vowel' ? styles.vowel : styles.consonant,
         selected && styles.tileSelected,
@@ -45,7 +48,13 @@ export function LetterTile({
         disabled && styles.tileDisabled,
       ]}
     >
-      <Text style={[styles.letter, (selected || highlighted) && styles.letterActive]}>
+      <Text
+        style={[
+          styles.letter,
+          compact && styles.letterCompact,
+          (selected || highlighted) && styles.letterActive,
+        ]}
+      >
         {letter.toUpperCase()}
       </Text>
     </Pressable>
@@ -65,6 +74,11 @@ const styles = StyleSheet.create({
   tileLarge: {
     width: size.slot,
     height: size.slot,
+  },
+  tileCompact: {
+    width: size.tileCompact,
+    height: size.tileCompact,
+    borderRadius: 16,
   },
   vowel: {
     borderColor: colors.vowel,
@@ -95,5 +109,8 @@ const styles = StyleSheet.create({
   },
   letterActive: {
     color: colors.onAccent,
+  },
+  letterCompact: {
+    fontSize: 28,
   },
 });

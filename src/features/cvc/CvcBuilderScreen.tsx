@@ -1,5 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+  type ScrollViewInstance,
+} from 'react-native';
 
 import { blendEnding } from '../../audio/blendPlan';
 import { speechForExploredWord } from '../../audio/meaningSpeech';
@@ -56,6 +64,8 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const { width } = useWindowDimensions();
   const historyLayout = historyLayoutForWidth(width);
+  const compactPicker = historyLayout === 'strip';
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -93,6 +103,16 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
     setResult(null);
     setMeaningText(null);
   }
+
+  useEffect(() => {
+    if (!compactPicker || pickerSlot == null) {
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      scrollRef.current?.scrollToEnd({ animated: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [compactPicker, pickerSlot]);
 
   function enterFreeMode() {
     markCvcGuidedComplete();
@@ -208,7 +228,11 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
 
   return (
     <View style={[styles.screen, historyLayout === 'side' && styles.screenWide]}>
-      <ScrollView style={styles.builderScroll} contentContainerStyle={styles.content}>
+      <ScrollView
+        ref={scrollRef}
+        style={styles.builderScroll}
+        contentContainerStyle={styles.content}
+      >
         <View style={styles.topRow}>
           <Pressable accessibilityRole="button" onPress={onBack} style={styles.backButton}>
             <Text style={styles.backLabel}>ABC</Text>
@@ -251,6 +275,7 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
               <LetterTile
                 key={letter}
                 letter={letter}
+                compact={compactPicker}
                 selected={mode === 'guided-swap' && letter === 'm'}
                 onPress={() => {
                   void handlePick(letter);

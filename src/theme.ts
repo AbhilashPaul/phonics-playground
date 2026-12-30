@@ -29,6 +29,7 @@ export const radius = {
 
 export const size = {
   tile: 76,
+  tileCompact: 64,
   hero: 140,
   gridMax: 420,
   slot: 92,
