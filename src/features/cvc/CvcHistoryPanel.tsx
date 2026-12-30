@@ -5,7 +5,16 @@ import { speakAloud } from '../../audio/playWord';
 import { speechForExploredWord } from '../../audio/meaningSpeech';
 import { letterKind } from '../../LetterTile';
 import type { HistoryEntry } from '../../progress/wordHistory';
-import { borderWidth, colors, fontWeight, radius, space } from '../../theme';
+import {
+  borderWidth,
+  colors,
+  elevation,
+  fontFamily,
+  fontWeight,
+  radius,
+  size,
+  space,
+} from '../../theme';
 import type { HistoryLayout } from './historyLayout';
 
 type CvcHistoryPanelProps = {
@@ -72,7 +81,10 @@ export function CvcHistoryPanel({ entries, layout, onClear }: CvcHistoryPanelPro
   return (
     <View style={compact ? styles.strip : styles.side}>
       <View style={styles.header}>
-        <Text style={styles.title}>History</Text>
+        <View>
+          <Text style={styles.kicker}>Explored</Text>
+          <Text style={styles.title}>History</Text>
+        </View>
         {entries.length > 0 && !confirmClear ? (
           <Pressable
             accessibilityRole="button"
@@ -137,21 +149,21 @@ export function CvcHistoryPanel({ entries, layout, onClear }: CvcHistoryPanelPro
 
 const styles = StyleSheet.create({
   side: {
-    width: 300,
-    borderLeftWidth: borderWidth.tile,
-    borderLeftColor: colors.accentSoft,
-    backgroundColor: colors.tile,
+    width: size.historySide,
+    borderLeftWidth: borderWidth.hairline,
+    borderLeftColor: colors.line,
+    backgroundColor: colors.surfaceMuted,
     paddingHorizontal: space.md,
-    paddingTop: space.md,
+    paddingTop: space.lg,
     paddingBottom: space.md,
-    gap: space.sm,
+    gap: space.md,
   },
   strip: {
     flexShrink: 0,
-    maxHeight: 196,
-    borderTopWidth: borderWidth.tile,
-    borderTopColor: colors.accentSoft,
-    backgroundColor: colors.tile,
+    maxHeight: 208,
+    borderTopWidth: borderWidth.hairline,
+    borderTopColor: colors.line,
+    backgroundColor: colors.surfaceMuted,
     paddingHorizontal: space.md,
     paddingTop: space.sm,
     paddingBottom: space.md,
@@ -163,14 +175,25 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: space.sm,
   },
-  title: {
-    fontSize: 22,
+  kicker: {
+    fontFamily,
+    fontSize: 11,
     fontWeight: fontWeight.bold,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    color: colors.textMuted,
+  },
+  title: {
+    fontFamily,
+    fontSize: 22,
+    fontWeight: fontWeight.heavy,
     color: colors.text,
   },
   empty: {
-    fontSize: 18,
-    color: colors.text,
+    fontFamily,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.textMuted,
   },
   sideList: {
     flex: 1,
@@ -186,28 +209,30 @@ const styles = StyleSheet.create({
     paddingRight: space.sm,
   },
   row: {
-    minHeight: 72,
+    minHeight: 68,
     borderRadius: radius.tile,
     backgroundColor: colors.surface,
-    borderWidth: borderWidth.tile,
-    borderColor: colors.accentSoft,
+    borderWidth: borderWidth.hairline,
+    borderColor: colors.line,
     paddingHorizontal: space.sm,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.sm,
+    ...elevation.tile,
   },
   chip: {
-    minHeight: 64,
+    minHeight: 60,
     borderRadius: radius.tile,
     backgroundColor: colors.surface,
-    borderWidth: borderWidth.tile,
-    borderColor: colors.accentSoft,
+    borderWidth: borderWidth.hairline,
+    borderColor: colors.line,
     paddingHorizontal: space.sm,
     paddingVertical: space.sm,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
+    ...elevation.tile,
   },
   nonsense: {
     borderStyle: 'dashed',
@@ -218,8 +243,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   letterChip: {
-    width: 40,
-    height: 40,
+    width: 38,
+    height: 38,
     borderRadius: 12,
     borderWidth: borderWidth.tile,
     alignItems: 'center',
@@ -242,50 +267,57 @@ const styles = StyleSheet.create({
     backgroundColor: colors.consonantSoft,
   },
   letter: {
-    fontSize: 22,
-    fontWeight: fontWeight.bold,
+    fontFamily,
+    fontSize: 20,
+    fontWeight: fontWeight.heavy,
     color: colors.text,
   },
   letterCompact: {
-    fontSize: 18,
-    fontWeight: fontWeight.bold,
+    fontFamily,
+    fontSize: 16,
+    fontWeight: fontWeight.heavy,
     color: colors.text,
   },
   meta: {
-    fontSize: 20,
+    fontFamily,
+    fontSize: 16,
     color: colors.accent,
     fontWeight: fontWeight.bold,
   },
   metaCompact: {
-    fontSize: 20,
+    fontFamily,
+    fontSize: 16,
     color: colors.accent,
     fontWeight: fontWeight.bold,
   },
   spoken: {
-    fontSize: 18,
-    lineHeight: 24,
-    color: colors.text,
-    fontWeight: '600',
-  },
-  spokenCompact: {
-    fontSize: 16,
+    fontFamily,
+    fontSize: 15,
     lineHeight: 22,
     color: colors.text,
-    fontWeight: '600',
+    fontWeight: fontWeight.medium,
+  },
+  spokenCompact: {
+    fontFamily,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.text,
+    fontWeight: fontWeight.medium,
   },
   clearButton: {
-    minWidth: 88,
-    minHeight: 48,
-    borderRadius: radius.tile,
+    minWidth: 76,
+    minHeight: 40,
+    borderRadius: radius.pill,
     backgroundColor: colors.surface,
-    borderWidth: borderWidth.tile,
-    borderColor: colors.accent,
+    borderWidth: borderWidth.hairline,
+    borderColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space.md,
   },
   clearLabel: {
-    fontSize: 18,
+    fontFamily,
+    fontSize: 14,
     fontWeight: fontWeight.bold,
     color: colors.accent,
   },
@@ -293,7 +325,8 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   confirmText: {
-    fontSize: 18,
+    fontFamily,
+    fontSize: 15,
     fontWeight: fontWeight.bold,
     color: colors.text,
   },
@@ -302,32 +335,34 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   keepButton: {
-    minWidth: 96,
-    minHeight: 48,
-    borderRadius: radius.tile,
+    minWidth: 88,
+    minHeight: 44,
+    borderRadius: radius.pill,
     backgroundColor: colors.surface,
-    borderWidth: borderWidth.tile,
-    borderColor: colors.accent,
+    borderWidth: borderWidth.hairline,
+    borderColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space.md,
   },
   keepLabel: {
-    fontSize: 18,
+    fontFamily,
+    fontSize: 15,
     fontWeight: fontWeight.bold,
     color: colors.accent,
   },
   confirmClearButton: {
-    minWidth: 120,
-    minHeight: 48,
-    borderRadius: radius.tile,
+    minWidth: 112,
+    minHeight: 44,
+    borderRadius: radius.pill,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space.md,
   },
   confirmClearLabel: {
-    fontSize: 18,
+    fontFamily,
+    fontSize: 15,
     fontWeight: fontWeight.bold,
     color: colors.onAccent,
   },

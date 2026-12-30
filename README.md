@@ -25,7 +25,7 @@ The word history uses `@react-native-async-storage/async-storage`. Run `npm inst
 
 ## Try the word builder
 
-1. On the letter screen, tap the three-tile button to open Words.
+1. On the letter screen, tap **Words** to open the word builder.
 2. The first word is `sat`. Slots stay locked until you tap ▶. The screen says **Tap ▶ to hear sat**.
 3. After that blend, the first slot opens and the screen says **Tap S, then choose M**. Blend `mat`.
 4. Then any slot can change. The middle slot only offers vowels. Slot 1 can use `y` (`yes`). Slot 3 can use `x` (`fox`), `y` (`boy`), and `w` (`cow`). Tap **Free play** to skip the guided start.
