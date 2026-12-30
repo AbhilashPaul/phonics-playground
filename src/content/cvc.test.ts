@@ -170,11 +170,13 @@ test('car, jar, her, and other audited words are real', () => {
   }
 });
 
-test('boy, toy, day, key, cow, saw, and new are real', () => {
-  for (const word of ['boy', 'toy', 'day', 'key', 'cow', 'saw', 'new']) {
+test('boy, toy, day, key, cow, saw, new, and gay are real', () => {
+  for (const word of ['boy', 'toy', 'day', 'key', 'cow', 'saw', 'new', 'gay']) {
     assert.equal(classifyCvc(word.split('')), 'real', `${word} should be real`);
     assert.ok(meaningForWord(word), `${word} is missing a definition`);
   }
+  assert.equal(meaningForWord('gay')?.definition, 'Gay means happy and cheerful.');
+  assert.equal(meaningForWord('gay')?.example, 'The party was bright and gay.');
 });
 
 test('r-controlled and irregular vowels play as whole words', () => {
@@ -188,10 +190,11 @@ test('r-controlled and irregular vowels play as whole words', () => {
 });
 
 test('y and w endings play as whole words with a vowel hint', () => {
-  for (const word of ['boy', 'toy', 'day', 'key', 'cow', 'saw', 'new']) {
+  for (const word of ['boy', 'toy', 'day', 'key', 'cow', 'saw', 'new', 'gay']) {
     assert.equal(needsWholeWordPlayback(word), true, `${word} should play as a whole word`);
   }
   assert.equal(vowelHintForWord('boy'), 'y changes the vowel sound');
+  assert.equal(vowelHintForWord('gay'), 'y changes the vowel sound');
   assert.equal(vowelHintForWord('cow'), 'w changes the vowel sound');
   assert.equal(vowelHintForWord('car'), 'r changes the vowel sound');
   assert.equal(vowelHintForWord('sat'), null);

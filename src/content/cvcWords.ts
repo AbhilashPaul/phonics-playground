@@ -272,6 +272,7 @@ export const CVC_REAL_WORDS = [
   'dew',
   'sew',
   'mew',
+  'gay',
 ] as const;
 
 export type CvcRealWord = (typeof CVC_REAL_WORDS)[number];
@@ -618,6 +619,7 @@ export const WORD_PICTURES: Record<string, string> = {
   dew: '💧',
   sew: '🧵',
   mew: '🐱',
+  gay: '😊',
 };
 
 export function pictureForWord(word: string): string | undefined {
@@ -903,6 +905,7 @@ export const WORD_MEANINGS: Record<CvcRealWord, WordMeaning> = {
   dew: { definition: "Dew is tiny drops of water on grass.", example: "Dew shines on the grass." },
   sew: { definition: "Sew means to join cloth with a needle.", example: "Mom can sew a button." },
   mew: { definition: "Mew is a small cat sound.", example: "The kitten can mew." },
+  gay: { definition: "Gay means happy and cheerful.", example: "The party was bright and gay." },
 };
 
 export function meaningForWord(word: string): WordMeaning | null {
