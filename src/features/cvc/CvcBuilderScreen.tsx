@@ -28,7 +28,17 @@ import { recordExploredWord, type HistoryEntry } from '../../progress/wordHistor
 import { clearStoredHistory, loadHistory, saveHistory } from '../../progress/wordHistoryStore';
 import { CvcHistoryPanel } from './CvcHistoryPanel';
 import { historyLayoutForWidth } from './historyLayout';
-import { borderWidth, colors, fontSize, fontWeight, radius, size, space } from '../../theme';
+import {
+  borderWidth,
+  colors,
+  elevation,
+  fontFamily,
+  fontSize,
+  fontWeight,
+  radius,
+  size,
+  space,
+} from '../../theme';
 import {
   canOpenSlot,
   initialBuilderMode,
@@ -234,103 +244,112 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
         contentContainerStyle={styles.content}
       >
         <View style={styles.topRow}>
-          <Pressable accessibilityRole="button" onPress={onBack} style={styles.backButton}>
-            <Text style={styles.backLabel}>ABC</Text>
-          </Pressable>
-          <Text style={styles.stars}>{'★'.repeat(Math.min(stars, 5))}</Text>
-        </View>
-
-        <Text style={styles.hint}>{nextStepHint(mode, word)}</Text>
-
-        {mode !== 'free' ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Free play"
-            disabled={busy}
-            onPress={enterFreeMode}
-            style={styles.freePlayButton}
+            onPress={onBack}
+            style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
           >
-            <Text style={styles.freePlayLabel}>Free play</Text>
+            <Text style={styles.backLabel}>ABC</Text>
           </Pressable>
-        ) : null}
-
-        <View style={styles.slots}>
-          {letters.map((letter, index) => (
-            <LetterTile
-              key={`slot-${index}`}
-              letter={letter}
-              highlighted={highlight === index}
-              selected={pickerSlot === index}
-              large
-              onPress={() => {
-                void handleSlotPress(index as SlotIndex);
-              }}
-            />
-          ))}
+          <View style={styles.starPill}>
+            <Text style={styles.stars}>★ {Math.min(stars, 99)}</Text>
+          </View>
         </View>
 
-        {pickerSlot != null ? (
-          <View style={styles.picker}>
-            {pickerLetters.map((letter) => (
+        <View style={styles.stage}>
+          <Text style={styles.hint}>{nextStepHint(mode, word)}</Text>
+
+          {mode !== 'free' ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Free play"
+              disabled={busy}
+              onPress={enterFreeMode}
+              style={({ pressed }) => [styles.freePlayButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.freePlayLabel}>Free play</Text>
+            </Pressable>
+          ) : null}
+
+          <View style={styles.slots}>
+            {letters.map((letter, index) => (
               <LetterTile
-                key={letter}
+                key={`slot-${index}`}
                 letter={letter}
-                compact={compactPicker}
-                selected={mode === 'guided-swap' && letter === 'm'}
+                highlighted={highlight === index}
+                selected={pickerSlot === index}
+                large
                 onPress={() => {
-                  void handlePick(letter);
+                  void handleSlotPress(index as SlotIndex);
                 }}
               />
             ))}
           </View>
-        ) : null}
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Blend"
-          disabled={busy}
-          onPress={() => {
-            void handleBlend();
-          }}
-          style={[
-            styles.blendButton,
-            (mode === 'guided-blend' || nudgeBlend) && styles.blendReady,
-            busy && styles.blendBusy,
-          ]}
-        >
-          <Text style={styles.blendLabel}>▶</Text>
-        </Pressable>
+          {pickerSlot != null ? (
+            <View style={styles.picker}>
+              {pickerLetters.map((letter) => (
+                <LetterTile
+                  key={letter}
+                  letter={letter}
+                  compact={compactPicker}
+                  selected={mode === 'guided-swap' && letter === 'm'}
+                  onPress={() => {
+                    void handlePick(letter);
+                  }}
+                />
+              ))}
+            </View>
+          ) : null}
 
-        {result === 'real' ? (
-          <View style={styles.result}>
-            <Text style={styles.picture}>{picture ?? '⭐'}</Text>
-            <Text style={styles.star}>★</Text>
-            {vowelHintForWord(word) ? (
-              <Text style={styles.vowelHint}>{vowelHintForWord(word)}</Text>
-            ) : null}
-          </View>
-        ) : null}
-        {result === 'nonsense' ? (
-          <View style={styles.result}>
-            <Text style={styles.picture}>🙂</Text>
-          </View>
-        ) : null}
-
-        {result === 'real' || result === 'nonsense' ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="What does it mean?"
+            accessibilityLabel="Blend"
             disabled={busy}
             onPress={() => {
-              void handleMeaningPress();
+              void handleBlend();
             }}
-            style={styles.meaningButton}
+            style={({ pressed }) => [
+              styles.blendButton,
+              (mode === 'guided-blend' || nudgeBlend) && styles.blendReady,
+              busy && styles.blendBusy,
+              pressed && styles.pressed,
+            ]}
           >
-            <Text style={styles.meaningButtonLabel}>What does it mean?</Text>
+            <Text style={styles.blendLabel}>▶</Text>
           </Pressable>
-        ) : null}
 
-        {meaningText ? <Text style={styles.meaningText}>{meaningText}</Text> : null}
+          {result === 'real' ? (
+            <View style={styles.result}>
+              <Text style={styles.picture}>{picture ?? '⭐'}</Text>
+              <Text style={styles.star}>★</Text>
+              {vowelHintForWord(word) ? (
+                <Text style={styles.vowelHint}>{vowelHintForWord(word)}</Text>
+              ) : null}
+            </View>
+          ) : null}
+          {result === 'nonsense' ? (
+            <View style={styles.result}>
+              <Text style={styles.picture}>🙂</Text>
+            </View>
+          ) : null}
+
+          {result === 'real' || result === 'nonsense' ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="What does it mean?"
+              disabled={busy}
+              onPress={() => {
+                void handleMeaningPress();
+              }}
+              style={({ pressed }) => [styles.meaningButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.meaningButtonLabel}>What does it mean?</Text>
+            </Pressable>
+          ) : null}
+
+          {meaningText ? <Text style={styles.meaningText}>{meaningText}</Text> : null}
+        </View>
       </ScrollView>
       <CvcHistoryPanel
         entries={history}
@@ -346,6 +365,7 @@ export function CvcBuilderScreen({ onBack }: CvcBuilderScreenProps) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+    backgroundColor: colors.background,
   },
   screenWide: {
     flexDirection: 'row',
@@ -362,52 +382,80 @@ const styles = StyleSheet.create({
   },
   topRow: {
     width: '100%',
-    maxWidth: size.gridMax,
+    maxWidth: size.contentMax,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   backButton: {
-    minWidth: 72,
-    minHeight: 56,
-    borderRadius: radius.tile,
+    minWidth: 76,
+    minHeight: 52,
+    borderRadius: radius.pill,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space.md,
-    borderWidth: borderWidth.tile,
-    borderColor: colors.accentSoft,
+    borderWidth: borderWidth.hairline,
+    borderColor: colors.line,
+    ...elevation.tile,
   },
   backLabel: {
-    fontSize: 22,
+    fontFamily,
+    fontSize: 18,
     fontWeight: fontWeight.bold,
     color: colors.accent,
+    letterSpacing: 0.6,
+  },
+  starPill: {
+    minHeight: 44,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: borderWidth.hairline,
+    borderColor: colors.line,
+    paddingHorizontal: space.md,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   stars: {
-    fontSize: 28,
-    color: colors.accent,
+    fontFamily,
+    fontSize: 18,
+    fontWeight: fontWeight.bold,
+    color: colors.star,
+  },
+  stage: {
+    width: '100%',
+    maxWidth: size.contentMax,
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    borderWidth: borderWidth.hairline,
+    borderColor: colors.line,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.xl,
+    alignItems: 'center',
+    gap: space.lg,
+    ...elevation.card,
   },
   hint: {
     maxWidth: size.gridMax,
-    fontSize: 22,
-    lineHeight: 30,
+    fontFamily,
+    fontSize: fontSize.hint,
+    lineHeight: 28,
     textAlign: 'center',
     color: colors.text,
     fontWeight: fontWeight.bold,
   },
   freePlayButton: {
-    minWidth: 160,
-    minHeight: 56,
-    borderRadius: radius.tile,
-    backgroundColor: colors.surface,
-    borderWidth: borderWidth.tile,
-    borderColor: colors.accent,
+    minWidth: 148,
+    minHeight: 48,
+    borderRadius: radius.pill,
+    backgroundColor: colors.accentMuted,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space.lg,
   },
   freePlayLabel: {
-    fontSize: 22,
+    fontFamily,
+    fontSize: 16,
     fontWeight: fontWeight.bold,
     color: colors.accent,
   },
@@ -417,14 +465,15 @@ const styles = StyleSheet.create({
   },
   picker: {
     width: '100%',
-    maxWidth: size.gridMax,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
     gap: space.sm,
     padding: space.md,
-    borderRadius: radius.hero,
-    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: borderWidth.hairline,
+    borderColor: colors.line,
   },
   blendButton: {
     width: size.blend,
@@ -433,60 +482,70 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
+    ...elevation.button,
   },
   blendReady: {
-    borderWidth: 4,
-    borderColor: colors.text,
+    borderWidth: 3,
+    borderColor: colors.accentSoft,
   },
   blendBusy: {
     opacity: 0.6,
   },
   blendLabel: {
+    fontFamily,
     fontSize: fontSize.tile,
     color: colors.onAccent,
     fontWeight: fontWeight.bold,
+    marginLeft: 4,
   },
   result: {
     alignItems: 'center',
     gap: space.sm,
   },
   picture: {
-    fontSize: 72,
+    fontSize: 64,
   },
   star: {
-    fontSize: 40,
-    color: colors.accent,
+    fontSize: 32,
+    color: colors.star,
   },
   vowelHint: {
     maxWidth: size.gridMax,
-    fontSize: 20,
-    lineHeight: 28,
+    fontFamily,
+    fontSize: 16,
+    lineHeight: 24,
     textAlign: 'center',
-    color: colors.text,
-    fontWeight: fontWeight.bold,
+    color: colors.textMuted,
+    fontWeight: fontWeight.medium,
   },
   meaningButton: {
     minWidth: 220,
-    minHeight: 64,
-    borderRadius: radius.tile,
+    minHeight: 56,
+    borderRadius: radius.pill,
     backgroundColor: colors.surface,
-    borderWidth: borderWidth.hero,
+    borderWidth: borderWidth.tile,
     borderColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space.lg,
   },
   meaningButtonLabel: {
-    fontSize: 22,
+    fontFamily,
+    fontSize: 17,
     fontWeight: fontWeight.bold,
     color: colors.accent,
   },
   meaningText: {
     maxWidth: size.gridMax,
-    fontSize: 22,
-    lineHeight: 30,
+    fontFamily,
+    fontSize: 17,
+    lineHeight: 26,
     textAlign: 'center',
     color: colors.text,
-    fontWeight: '600',
+    fontWeight: fontWeight.medium,
+  },
+  pressed: {
+    transform: [{ scale: 0.98 }],
+    opacity: 0.94,
   },
 });

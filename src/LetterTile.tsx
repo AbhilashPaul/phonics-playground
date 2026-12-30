@@ -1,6 +1,15 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { borderWidth, colors, fontSize, fontWeight, radius, size } from './theme';
+import {
+  borderWidth,
+  colors,
+  elevation,
+  fontFamily,
+  fontSize,
+  fontWeight,
+  radius,
+  size,
+} from './theme';
 
 export type LetterKind = 'vowel' | 'consonant';
 
@@ -30,6 +39,7 @@ export function LetterTile({
   onPress,
 }: LetterTileProps) {
   const resolvedKind = kind ?? letterKind(letter);
+  const active = selected || highlighted;
 
   return (
     <Pressable
@@ -52,11 +62,19 @@ export function LetterTile({
         style={[
           styles.letter,
           compact && styles.letterCompact,
-          (selected || highlighted) && styles.letterActive,
+          large && styles.letterLarge,
+          active && styles.letterActive,
         ]}
       >
         {letter.toUpperCase()}
       </Text>
+      <View
+        style={[
+          styles.kindMark,
+          resolvedKind === 'vowel' ? styles.kindMarkVowel : styles.kindMarkConsonant,
+          active && styles.kindMarkActive,
+        ]}
+      />
     </Pressable>
   );
 }
@@ -70,10 +88,12 @@ const styles = StyleSheet.create({
     borderWidth: borderWidth.tile,
     alignItems: 'center',
     justifyContent: 'center',
+    ...elevation.tile,
   },
   tileLarge: {
     width: size.slot,
     height: size.slot,
+    borderRadius: radius.tile + 2,
   },
   tileCompact: {
     width: size.tileCompact,
@@ -98,19 +118,42 @@ const styles = StyleSheet.create({
   },
   tilePressed: {
     transform: [{ scale: 0.96 }],
+    opacity: 0.92,
   },
   tileDisabled: {
     opacity: 0.45,
   },
   letter: {
+    fontFamily,
     fontSize: fontSize.tile,
-    fontWeight: fontWeight.bold,
+    fontWeight: fontWeight.heavy,
     color: colors.text,
+    marginBottom: 6,
+  },
+  letterLarge: {
+    fontSize: fontSize.slot,
   },
   letterActive: {
     color: colors.onAccent,
   },
   letterCompact: {
     fontSize: 28,
+    marginBottom: 4,
+  },
+  kindMark: {
+    position: 'absolute',
+    bottom: 8,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  kindMarkVowel: {
+    backgroundColor: colors.vowel,
+  },
+  kindMarkConsonant: {
+    backgroundColor: colors.consonant,
+  },
+  kindMarkActive: {
+    backgroundColor: colors.onAccent,
   },
 });
