@@ -30,6 +30,8 @@ test('free mode offers slot letters, including nonsense endings, but not unfrien
   assert.deepEqual(lettersForPicker('free', 1, ['s', 'a', 't']), ['a', 'e', 'i', 'o', 'u']);
   assert.equal(lettersForPicker('free', 2, ['s', 'a', 't']).includes('f'), true);
   assert.equal(lettersForPicker('free', 2, ['s', 'a', 't']).includes('x'), true);
+  assert.equal(lettersForPicker('free', 2, ['b', 'o', 'y']).includes('y'), true);
+  assert.equal(lettersForPicker('free', 2, ['c', 'o', 'w']).includes('w'), true);
   assert.equal(lettersForPicker('free', 2, ['s', 'e', 't']).includes('x'), false);
   assert.equal(lettersForPicker('free', 0, ['s', 'i', 't']).includes('t'), false);
 });

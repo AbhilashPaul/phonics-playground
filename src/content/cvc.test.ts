@@ -11,6 +11,7 @@ import {
   isRControlledWord,
   meaningForWord,
   needsWholeWordPlayback,
+  vowelHintForWord,
 } from './cvcWords';
 
 test('slot 1 accepts consonants including y, and rejects vowels, q, and x', () => {
@@ -32,15 +33,15 @@ test('slot 2 accepts only short vowels', () => {
   assert.equal(isAllowedSlotLetter(1, 's'), false);
 });
 
-test('slot 3 accepts x and rejects letters that rarely end a short CVC word', () => {
+test('slot 3 accepts x, y, and w, and rejects letters that rarely end a kid word', () => {
   assert.equal(isAllowedSlotLetter(2, 't'), true);
   assert.equal(isAllowedSlotLetter(2, 'n'), true);
   assert.equal(isAllowedSlotLetter(2, 'x'), true);
-  assert.equal(isAllowedSlotLetter(2, 'w'), false);
+  assert.equal(isAllowedSlotLetter(2, 'y'), true);
+  assert.equal(isAllowedSlotLetter(2, 'w'), true);
   assert.equal(isAllowedSlotLetter(2, 'h'), false);
   assert.equal(isAllowedSlotLetter(2, 'j'), false);
   assert.equal(isAllowedSlotLetter(2, 'q'), false);
-  assert.equal(isAllowedSlotLetter(2, 'y'), false);
   assert.equal(isAllowedSlotLetter(2, 'a'), false);
 });
 
@@ -57,7 +58,9 @@ test('classifies real, nonsense, blocked, and illegal strings', () => {
   assert.equal(classifyCvc(['t', 'i', 't']), 'blocked');
   assert.equal(classifyCvc(['a', 'a', 't']), 'illegal');
   assert.equal(classifyCvc(['x', 'a', 't']), 'illegal');
-  assert.equal(classifyCvc(['s', 'a', 'y']), 'illegal');
+  assert.equal(classifyCvc(['s', 'a', 'y']), 'real');
+  assert.equal(classifyCvc(['b', 'o', 'y']), 'real');
+  assert.equal(classifyCvc(['c', 'o', 'w']), 'real');
 });
 
 test('blocked wins over a curated real-word match', () => {
@@ -167,6 +170,13 @@ test('car, jar, her, and other audited words are real', () => {
   }
 });
 
+test('boy, toy, day, key, cow, saw, and new are real', () => {
+  for (const word of ['boy', 'toy', 'day', 'key', 'cow', 'saw', 'new']) {
+    assert.equal(classifyCvc(word.split('')), 'real', `${word} should be real`);
+    assert.ok(meaningForWord(word), `${word} is missing a definition`);
+  }
+});
+
 test('r-controlled and irregular vowels play as whole words', () => {
   for (const word of ['car', 'jar', 'her', 'fir', 'fur', 'son', 'put', 'was']) {
     assert.equal(needsWholeWordPlayback(word), true, `${word} should play as a whole word`);
@@ -175,6 +185,17 @@ test('r-controlled and irregular vowels play as whole words', () => {
   assert.equal(isRControlledWord('sat'), false);
   assert.equal(needsWholeWordPlayback('sat'), false);
   assert.equal(needsWholeWordPlayback('saf'), false);
+});
+
+test('y and w endings play as whole words with a vowel hint', () => {
+  for (const word of ['boy', 'toy', 'day', 'key', 'cow', 'saw', 'new']) {
+    assert.equal(needsWholeWordPlayback(word), true, `${word} should play as a whole word`);
+  }
+  assert.equal(vowelHintForWord('boy'), 'y changes the vowel sound');
+  assert.equal(vowelHintForWord('cow'), 'w changes the vowel sound');
+  assert.equal(vowelHintForWord('car'), 'r changes the vowel sound');
+  assert.equal(vowelHintForWord('sat'), null);
+  assert.equal(needsWholeWordPlayback('bey'), false);
 });
 
 test('every curated real word is a legal CVC and not blocklisted', () => {
