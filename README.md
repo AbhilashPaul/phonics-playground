@@ -34,6 +34,7 @@ The word history uses `@react-native-async-storage/async-storage`. Run `npm inst
 7. Words like `car`, `jar`, and `her` are real. The r changes the vowel, so the app plays the whole word and shows **r changes the vowel sound**. Words like `boy` and `cow` also play as whole words, with **y changes the vowel sound** or **w changes the vowel sound**. Other real words with a different vowel sound, such as `son` and `put`, also play as whole words.
 8. Made-up words still blend, and **What does it mean?** says they are silly words. Unfriendly words are not offered.
 9. Explored words stay on the Words screen, newest first. On a wide screen they sit in a side panel. On a phone they sit in a strip under the builder. Tap a word to hear its meaning. A refresh keeps the list. **Clear** asks for confirmation first.
+10. A parent can tap **Timer** and answer a grown-up question, then choose 1 to 59 minutes. The countdown stays on the letter screen and the Words screen. When time is up, a chime plays, the app says **Time's up! Great work today.**, and both screens lock. A refresh keeps the lock. Only a parent can reset it, by answering the grown-up check and starting a new timer or turning the timer off.
 
 Word lists, definitions, and the blocklist live in `src/content/`. Placeholder pictures are emoji until drawings are added. Whole-word audio uses device speech until recorded clips exist. A caregiver should review the definitions and blocklist.
 

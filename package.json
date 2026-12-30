@@ -25,7 +25,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test": "node --test scripts/check-sounds.mjs && node --experimental-strip-types --import ./scripts/register-ts.mjs --test src/content/cvc.test.ts src/features/cvc/builderMode.test.ts src/features/cvc/historyLayout.test.ts src/progress/wordHistory.test.ts"
+    "test": "node --test scripts/check-sounds.mjs && node --experimental-strip-types --import ./scripts/register-ts.mjs --test src/content/cvc.test.ts src/features/cvc/builderMode.test.ts src/features/cvc/historyLayout.test.ts src/progress/wordHistory.test.ts src/progress/playTimer.test.ts"
   },
   "private": true
 }

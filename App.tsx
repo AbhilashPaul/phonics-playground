@@ -4,6 +4,9 @@ import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } fr
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { CvcBuilderScreen } from './src/features/cvc/CvcBuilderScreen';
+import { TimerControls } from './src/features/timer/TimerControls';
+import { TimerLockOverlay } from './src/features/timer/TimerLockOverlay';
+import { usePlayTimer } from './src/features/timer/usePlayTimer';
 import { LetterTile, letterKind } from './src/LetterTile';
 import { LETTER_SOUNDS } from './src/letters';
 import { playLetterSound } from './src/playLetterSound';
@@ -27,8 +30,12 @@ export default function App() {
   const { width } = useWindowDimensions();
   const wide = width >= 720;
   const selectedKind = selectedLetter ? letterKind(selectedLetter) : null;
+  const timer = usePlayTimer();
 
   async function handleLetterPress(letter: string, sound: number) {
+    if (timer.locked) {
+      return;
+    }
     setSelectedLetter(letter);
     await playLetterSound(sound);
   }
@@ -38,13 +45,36 @@ export default function App() {
       <SafeAreaView style={styles.safeArea}>
         <StatusBar style="dark" />
         {screen === 'cvc' ? (
-          <CvcBuilderScreen onBack={() => setScreen('home')} />
+          <CvcBuilderScreen
+            onBack={() => setScreen('home')}
+            timerState={timer.state}
+            remainingLabel={timer.remainingLabel}
+            lastMinute={timer.lastMinute}
+            locked={timer.locked}
+            onStartTimer={(minutes) => {
+              void timer.applyVerifiedAction({ type: 'start', minutes });
+            }}
+            onTurnOffTimer={() => {
+              void timer.applyVerifiedAction({ type: 'off' });
+            }}
+          />
         ) : (
-          <ScrollView contentContainerStyle={styles.content}>
+          <ScrollView contentContainerStyle={styles.content} pointerEvents={timer.locked ? 'none' : 'auto'}>
             <View style={styles.page}>
               <View style={styles.header}>
                 <Text style={styles.kicker}>Phonics Playground</Text>
                 <Text style={styles.title}>Letter sounds</Text>
+                <TimerControls
+                  state={timer.state}
+                  remainingLabel={timer.remainingLabel}
+                  lastMinute={timer.lastMinute}
+                  onStart={(minutes) => {
+                    void timer.applyVerifiedAction({ type: 'start', minutes });
+                  }}
+                  onTurnOff={() => {
+                    void timer.applyVerifiedAction({ type: 'off' });
+                  }}
+                />
               </View>
 
               <View style={[styles.stage, wide && styles.stageWide]}>
@@ -115,6 +145,17 @@ export default function App() {
             </View>
           </ScrollView>
         )}
+        {timer.locked ? (
+          <TimerLockOverlay
+            state={timer.state}
+            onStart={(minutes) => {
+              void timer.applyVerifiedAction({ type: 'start', minutes });
+            }}
+            onTurnOff={() => {
+              void timer.applyVerifiedAction({ type: 'off' });
+            }}
+          />
+        ) : null}
       </SafeAreaView>
     </SafeAreaProvider>
   );
